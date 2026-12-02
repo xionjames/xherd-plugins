@@ -35,7 +35,7 @@ setting() { # <key>: a required setting
 
 command=$(field .command)
 case $command in
-  ticket-get) ;;
+  ticket-get | ticket-comment) ;;
   *) die "unknown command $command" ;;
 esac
 
@@ -64,11 +64,13 @@ confirm_key() {
 
 # rpc <service> <method> <who json> <rest json>: calls
 # <service>.<method>(db, who, apiKey, ...rest) and prints its result.
+# An empty <who> calls <service>.<method>(...rest) (common.version).
 rpc() {
   payload=$(printf '%s' "$in" | jq -c --arg s "$1" --arg m "$2" --arg db "$db" \
-    --argjson who "$3" --argjson rest "$4" '
+    --arg who "$3" --argjson rest "$4" '
     {jsonrpc: "2.0", method: "call", id: 1,
-     params: {service: $s, method: $m, args: ([$db, $who, .secrets.apiKey] + $rest)}}')
+     params: {service: $s, method: $m,
+       args: (if $who == "" then $rest else [$db, ($who | fromjson), .secrets.apiKey] + $rest end)}}')
   reply=$(printf '%s' "$payload" | curl -sS --max-time 20 -H 'Content-Type: application/json' \
     --data-binary @- "$base/jsonrpc" 2>&1) ||
     die "cannot reach $base/jsonrpc: $(printf '%s\n' "$reply" | head -n 1)"
@@ -118,8 +120,32 @@ ticket_get() {
          createdAt: (.date | str | if . == "" then "" else sub(" "; "T") + "Z" end)}]}' -s
 }
 
+# Posts input.body as a comment. The body is plain text: escaped, newlines
+# as <br>, with xherd's marker (best effort: Odoo's sanitiser may drop it).
+# Odoo 17+ escapes a plain string body again unless body_is_html is set.
+ticket_comment() {
+  major=$(rpc common version '' '[]' | jq -r '.server_version_info[0] | tostring | ltrimstr("saas~")')
+  html=false
+  case $major in
+    '' | *[!0-9]*) ;;
+    *) [ "$major" -lt 17 ] || html=true ;;
+  esac
+  args=$(printf '%s' "$in" | jq -c --arg m "$model" --arg i "$issue" --argjson html "$html" '
+    ((.input.body | gsub("\r\n?"; "\n")
+      | gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;")
+      | gsub("\n"; "<br>")) + "<!-- xherd -->") as $body
+    | [$m, "message_post", [[$i | tonumber]],
+       {body: $body, message_type: "comment", subtype_xmlid: "mail.mt_comment"}
+       + (if $html then {body_is_html: true} else {} end)]')
+  rpc object execute_kw "$uid" "$args" >/dev/null
+  # xherd reads stdout as JSON: an empty one is an error.
+  echo null
+}
+
 confirm_key
+[ "$command" != ticket-comment ] || [ -n "$(field .input.body)" ] || die "the comment body is empty"
 auth
 case $command in
   ticket-get) ticket_get ;;
+  ticket-comment) ticket_comment ;;
 esac

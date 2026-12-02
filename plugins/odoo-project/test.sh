@@ -305,4 +305,60 @@ run_odoo "$pscript" project.task "$(req ticket-get "#42" 42 "https://odoo.exampl
 expect "prefix url" "$rc" 0
 expect "prefix url title" "$(printf '%s' "$out" | jq -r .title)" "Fix the login"
 
+# --- ticket-comment ------------------------------------------------------------
+
+# The stdin of ticket-comment: req's, plus the body.
+comment_req() { # <key> <issue> <body> [url]
+  req ticket-comment "$1" "$2" "${4:-}" | jq -c --arg b "$3" '.input.body = $b'
+}
+version() { # <server_version_info[0]>: what common.version answers
+  answer common.version "$(jq -nc --argjson v "$1" '{jsonrpc: "2.0", id: 1,
+    result: {server_version: "x", server_version_info: [$v, 0, 0, "final", 0, ""], protocol_version: 1}}')"
+}
+nl='
+'
+body="a & b <c> \"q\"${nl}line 2"
+escaped='a &amp; b &lt;c&gt; "q"<br>line 2<!-- xherd -->'
+
+# Before 17: the body goes as is (already HTML), no body_is_html.
+version 16
+answer object.project.task.message_post '{"jsonrpc":"2.0","id":1,"result":101}'
+run_odoo "$pscript" project.task "$(comment_req ODOO-42 42 "$body")"
+expect "p comment exit" "$rc" 0
+expect "p comment out" "$out" null
+expect "p comment stderr" "$err" ""
+expect "p comment calls" "$(calls)" 3
+expect "p comment version" "$(logged 2 '[.params.service, .params.method, .params.args]')" '["common","version",[]]'
+expect "p comment post" "$(logged 3 '.params.args')" "$(jq -nc --arg k "$apikey" --arg b "$escaped" \
+  '["db1", 7, $k, "project.task", "message_post", [[42]],
+    {body: $b, message_type: "comment", subtype_xmlid: "mail.mt_comment"}]')"
+
+# 17 and later (saas versions too): body_is_html, else Odoo escapes it again.
+version 17
+answer object.helpdesk.ticket.message_post '{"jsonrpc":"2.0","id":1,"result":101}'
+run_odoo "$hscript" helpdesk.ticket "$(comment_req HD-42 42 "$body")"
+expect "h comment out" "$out" null
+expect "h comment post" "$(logged 3 '.params.args[3:]')" "$(jq -nc --arg b "$escaped" \
+  '["helpdesk.ticket", "message_post", [[42]],
+    {body: $b, message_type: "comment", subtype_xmlid: "mail.mt_comment", body_is_html: true}]')"
+version '"saas~17"'
+run_odoo "$hscript" helpdesk.ticket "$(comment_req HD-42 42 "x")"
+expect "h comment saas" "$(logged 3 '.params.args[6].body_is_html')" true
+version 19
+crlf=$(printf 'one\r\ntwo\rthree')
+run_odoo "$pscript" project.task "$(comment_req "#42" 42 "$crlf" "https://odoo.example.com/odoo/tasks/42")"
+expect "p comment crlf" "$(logged 3 '.params.args[6] | [.body, .body_is_html]')" \
+  '["one<br>two<br>three<!-- xherd -->",true]'
+
+# Errors: the key check comes first; Odoo's error is passed on.
+run_odoo "$pscript" project.task "$(comment_req HD-42 42 "x")"
+expect_error "comment prefix" "odoo: key HD-42 does not match the prefix ODOO- (setting keyPrefix)"
+expect "comment prefix calls" "$(calls)" 0
+answer object.project.task.message_post '{"jsonrpc":"2.0","id":1,"error":{"code":200,"message":"Odoo Server Error","data":{"message":"Record does not exist or has been deleted."}}}'
+run_odoo "$pscript" project.task "$(comment_req ODOO-42 42 "x")"
+expect_error "comment rpc error" "odoo: Record does not exist or has been deleted."
+run_odoo "$pscript" project.task "$(comment_req ODOO-42 42 "")"
+expect_error "comment empty" "odoo: the comment body is empty"
+expect "comment empty calls" "$(calls)" 0
+
 echo "ok $n"
