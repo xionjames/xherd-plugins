@@ -1,0 +1,69 @@
+{
+  "name": "odoo-project",
+  "kind": "tracker",
+  "version": "0.1.0",
+  "label": "Odoo Project",
+  "description": "Turns Odoo Project task keys (ODOO-42) into links to your Odoo site, reads task URLs of that site (Odoo 14 to 19), and shows the task and its chatter through Odoo's JSON-RPC API.",
+  "settings": [
+    {
+      "key": "baseUrl",
+      "label": "Odoo site (https://yourcompany.odoo.com, no trailing slash)",
+      "required": true
+    },
+    {
+      "key": "database",
+      "label": "Odoo database name",
+      "required": true
+    },
+    {
+      "key": "login",
+      "label": "Odoo login (the user's email)",
+      "required": true
+    },
+    {
+      "key": "apiKey",
+      "label": "Odoo API key (Preferences → Account Security → New API Key)",
+      "secret": true,
+      "required": true
+    },
+    {
+      "key": "keyPrefix",
+      "label": "Ticket key prefix; links and key reading use ODOO- until xherd can put settings in patterns",
+      "default": "ODOO-"
+    }
+  ],
+  "commands": {
+    "ticket-get": ["./odoo.sh", "project.task"],
+    "ticket-comment": ["./odoo.sh", "project.task"]
+  },
+  "data": {
+    "tracker": {
+      "links": [
+        {
+          "pattern": "\\bODOO-(\\d+)\\b",
+          "url": "{baseUrl}/web#id={1}&model=project.task&view_type=form"
+        }
+      ],
+      "key": "^ODOO-(\\d+)$",
+      "url": "{baseUrl}/(?:web(?:\\?[^#]*)?#(?:[^#]*&)?id=|odoo/(?:[^?#]*/)?(?:tasks|project\\.task)/)(\\d+)(?:&(?:[^#]*&)?model=project\\.task(?:&.*)?|[/?#].*)?$"
+    }
+  },
+  "requires": [
+    {
+      "name": "curl",
+      "instructions": {
+        "macos": "curl ships with macOS",
+        "linux": "Install curl with your package manager (apt install curl)",
+        "any": "See https://curl.se/download.html"
+      }
+    },
+    {
+      "name": "jq",
+      "instructions": {
+        "macos": "brew install jq",
+        "linux": "Install jq with your package manager (apt install jq)",
+        "any": "See https://jqlang.org/download/"
+      }
+    }
+  ]
+}
