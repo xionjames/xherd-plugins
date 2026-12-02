@@ -139,7 +139,9 @@ ticket_get() {
 # as <br>, with xherd's marker (best effort: Odoo's sanitiser may drop it).
 # Odoo 17+ escapes a plain string body again unless body_is_html is set.
 ticket_comment() {
-  major=$(rpc common version '' '[]' | jq -r '.server_version_info[0] | tostring | ltrimstr("saas~")')
+  # Not `rpc | jq`: a pipeline's status is jq's, so set -e would miss rpc's die.
+  version=$(rpc common version '' '[]')
+  major=$(printf '%s' "$version" | jq -r '.server_version_info[0] | tostring | ltrimstr("saas~")')
   html=false
   case $major in
     '' | *[!0-9]*) ;;

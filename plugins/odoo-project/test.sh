@@ -381,6 +381,11 @@ expect_error "comment rpc error" "odoo: Record does not exist or has been delete
 run_odoo "$pscript" project.task "$(comment_req ODOO-42 42 "")"
 expect_error "comment empty" "odoo: the comment body is empty"
 expect "comment empty calls" "$(calls)" 0
+# A failed common.version stops the comment: no message_post.
+answer common.version '{"jsonrpc":"2.0","id":1,"error":{"code":200,"message":"Odoo Server Error","data":{"message":"version unavailable"}}}'
+run_odoo "$pscript" project.task "$(comment_req ODOO-42 42 "x")"
+expect_error "comment version error" "odoo: version unavailable"
+expect "comment version error calls" "$(calls)" 2
 
 # Catalogue index: one entry per plugin folder, each naming the manifest at its path.
 catalog="$root/xherd-catalog.json"
