@@ -355,13 +355,14 @@ expect "p comment post" "$(logged 3 '.params.args')" "$(jq -nc --arg k "$apikey"
     {body: $b, message_type: "comment", subtype_xmlid: "mail.mt_comment"}]')"
 
 # 17 and later (saas versions too): body_is_html, else Odoo escapes it again.
+# Helpdesk posts an internal note: a comment would email the customer, a follower.
 version 17
 answer object.helpdesk.ticket.message_post '{"jsonrpc":"2.0","id":1,"result":101}'
 run_odoo "$hscript" helpdesk.ticket "$(comment_req HD-42 42 "$body")"
 expect "h comment out" "$out" null
 expect "h comment post" "$(logged 3 '.params.args[3:]')" "$(jq -nc --arg b "$escaped" \
   '["helpdesk.ticket", "message_post", [[42]],
-    {body: $b, message_type: "comment", subtype_xmlid: "mail.mt_comment", body_is_html: true}]')"
+    {body: $b, message_type: "comment", subtype_xmlid: "mail.mt_note", body_is_html: true}]')"
 version '"saas~17"'
 run_odoo "$hscript" helpdesk.ticket "$(comment_req HD-42 42 "x")"
 expect "h comment saas" "$(logged 3 '.params.args[6].body_is_html')" true

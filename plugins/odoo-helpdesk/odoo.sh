@@ -138,6 +138,8 @@ ticket_get() {
 # Posts input.body as a comment. The body is plain text: escaped, newlines
 # as <br>, with xherd's marker (best effort: Odoo's sanitiser may drop it).
 # Odoo 17+ escapes a plain string body again unless body_is_html is set.
+# Helpdesk gets an internal note: its customer follows the ticket, and a
+# comment would email them.
 ticket_comment() {
   # Not `rpc | jq`: a pipeline's status is jq's, so set -e would miss rpc's die.
   version=$(rpc common version '' '[]')
@@ -152,7 +154,8 @@ ticket_comment() {
       | gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;")
       | gsub("\n"; "<br>")) + "<!-- xherd -->") as $body
     | [$m, "message_post", [[$i | tonumber]],
-       {body: $body, message_type: "comment", subtype_xmlid: "mail.mt_comment"}
+       {body: $body, message_type: "comment",
+        subtype_xmlid: (if $m == "helpdesk.ticket" then "mail.mt_note" else "mail.mt_comment" end)}
        + (if $html then {body_is_html: true} else {} end)]')
   rpc object execute_kw "$uid" "$args" >/dev/null
   # xherd reads stdout as JSON: an empty one is an error.

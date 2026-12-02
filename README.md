@@ -33,6 +33,7 @@ Plugins run with the rights of the agents' user: read a plugin's commands in the
 - `keyPrefix` only confirms keys: links and key reading use `ODOO-` / `HD-` until xherd can put settings in tracker patterns. With another value, keys stop working; task and ticket URLs still do.
 - The Jira tracker's key pattern also matches `ODOO-12` and `HD-12`: with both trackers on, which one reads the key depends on xherd's order. Paste the Odoo URL to be sure.
 - Helpdesk is an Odoo Enterprise app: on Community, `odoo-helpdesk` fails with Odoo's error.
+- `odoo-helpdesk` posts its comments as internal notes, so the customer is not emailed. `odoo-project` posts them as Discussions messages, which go to the task's followers.
 
 ## Rules for plugins here
 
