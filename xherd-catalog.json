@@ -1,0 +1,26 @@
+{
+  "xherdCatalog": 1,
+  "plugins": [
+    {
+      "name": "flutter",
+      "url": "https://github.com/xionjames/xherd-plugins",
+      "path": "plugins/flutter",
+      "kind": "toolchain",
+      "description": "Flutter SDK versions through fvm, from a .flutter-version file"
+    },
+    {
+      "name": "odoo-project",
+      "url": "https://github.com/xionjames/xherd-plugins",
+      "path": "plugins/odoo-project",
+      "kind": "tracker",
+      "description": "Odoo Project tasks (ODOO-42 keys and task URLs), Odoo 14 to 19"
+    },
+    {
+      "name": "odoo-helpdesk",
+      "url": "https://github.com/xionjames/xherd-plugins",
+      "path": "plugins/odoo-helpdesk",
+      "kind": "tracker",
+      "description": "Odoo Helpdesk tickets (HD-42 keys and ticket URLs), Odoo 14 to 19"
+    }
+  ]
+}

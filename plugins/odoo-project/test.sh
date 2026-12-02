@@ -361,4 +361,23 @@ run_odoo "$pscript" project.task "$(comment_req ODOO-42 42 "")"
 expect_error "comment empty" "odoo: the comment body is empty"
 expect "comment empty calls" "$(calls)" 0
 
+# Catalogue index: one entry per plugin folder, each naming the manifest at its path.
+catalog="$root/xherd-catalog.json"
+jq -e '.xherdCatalog == 1 and (.plugins | length) == 3' "$catalog" >/dev/null ||
+  fail "catalog: not xherdCatalog 1 with 3 plugins"
+ok
+for name in flutter odoo-project odoo-helpdesk; do
+  entry=$(jq -c --arg n "$name" '.plugins[] | select(.name == $n)' "$catalog")
+  [ -n "$entry" ] || fail "catalog $name: no entry"
+  path=$(printf '%s' "$entry" | jq -r '.path')
+  manifest="$root/$path/xherd-plugin.json"
+  [ -f "$manifest" ] || fail "catalog $name: no manifest at $path"
+  expect "catalog $name name/kind" "$(jq -c '[.name, .kind]' "$manifest")" \
+    "$(printf '%s' "$entry" | jq -c '[.name, .kind]')"
+  expect "catalog $name url" "$(printf '%s' "$entry" | jq -r '.url')" \
+    https://github.com/xionjames/xherd-plugins
+  expect "catalog $name no ref" "$(printf '%s' "$entry" | jq 'has("ref")')" false
+  expect "catalog $name description" "$(printf '%s' "$entry" | jq '.description | type')" '"string"'
+done
+
 echo "ok $n"
