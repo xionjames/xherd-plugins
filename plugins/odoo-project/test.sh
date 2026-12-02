@@ -79,8 +79,9 @@ expect "p url helpdesk 18 model" "$(url_id "$project" "$base/odoo/helpdesk.ticke
 expect "p url other model" "$(url_id "$project" "$base/web#id=42&model=project.task.type&view_type=form")" ""
 expect "p url other host" "$(url_id "$project" "https://other.example.com/odoo/tasks/42")" ""
 expect "p url host prefix" "$(url_id "$project" "https://odoo.example.com.evil.test/odoo/tasks/42")" ""
-# Known limit: one capture group cannot require `model=` both before and after
-# `id=`, so `web#model=project.task&id=42` (and a bare `web#id=42`) are read too.
+# One capture group cannot require `model=` both before and after `id=`, so
+# `web#model=helpdesk.ticket&id=42` and a bare `web#id=42` are read here too:
+# odoo.sh refuses them (see "url model" below).
 
 expect "p key" "$(key_id "$project" ODOO-42)" 42
 expect "p key bare" "$(key_id "$project" 42)" ""
@@ -127,8 +128,8 @@ expect "h url project 18 model" "$(url_id "$helpdesk" "$base/odoo/project.task/4
 expect "h url other model" "$(url_id "$helpdesk" "$base/web#id=42&model=helpdesk.ticket.type&view_type=form")" ""
 expect "h url other host" "$(url_id "$helpdesk" "https://other.example.com/odoo/tickets/42")" ""
 expect "h url host prefix" "$(url_id "$helpdesk" "https://odoo.example.com.evil.test/odoo/tickets/42")" ""
-# Same known limit as Project: `web#model=helpdesk.ticket&id=42` and a bare
-# `web#id=42` are read too.
+# As for Project, `web#model=project.task&id=42` and a bare `web#id=42` are
+# read here too: odoo.sh refuses them (see "url model" below).
 
 expect "h key" "$(key_id "$helpdesk" HD-42)" 42
 expect "h key bare" "$(key_id "$helpdesk" 42)" ""
@@ -304,6 +305,26 @@ expect "prefix helpdesk calls" "$(calls)" 0
 run_odoo "$pscript" project.task "$(req ticket-get "#42" 42 "https://odoo.example.com/odoo/tasks/42" '{"keyPrefix":"TASK-"}')"
 expect "prefix url" "$rc" 0
 expect "prefix url title" "$(printf '%s' "$out" | jq -r .title)" "Fix the login"
+
+# url model: a /web# URL must name the plugin's model; the 18+ form is
+# already pinned to it by the manifest.
+run_odoo "$pscript" project.task "$(req ticket-get "#42" 42 "$base/web#model=project.task&id=42&view_type=form")"
+expect "url model first" "$rc" 0
+run_odoo "$pscript" project.task "$(req ticket-get "#42" 42 "$base/web?debug=1#id=42&model=project.task")"
+expect "url model query" "$rc" 0
+run_odoo "$pscript" project.task "$(req ticket-get "#42" 42 "$base/web#model=helpdesk.ticket&id=42")"
+expect_error "url model other" "odoo: $base/web#model=helpdesk.ticket&id=42 is not a project.task URL"
+expect "url model other calls" "$(calls)" 0
+run_odoo "$pscript" project.task "$(req ticket-get "#42" 42 "$base/web#id=42&model=project.task.type")"
+expect_error "url model longer" "odoo: $base/web#id=42&model=project.task.type is not a project.task URL"
+run_odoo "$hscript" helpdesk.ticket "$(req ticket-get "#42" 42 "$base/web#id=42")"
+expect_error "url model bare" "odoo: $base/web#id=42 is not a helpdesk.ticket URL"
+expect "url model bare calls" "$(calls)" 0
+
+# baseUrl must be https: the API key goes with every call.
+run_odoo "$pscript" project.task "$(req ticket-get ODOO-42 42 "" '{"baseUrl":"http://odoo.example.com"}')"
+expect_error "http baseUrl" "odoo: setting baseUrl must start with https://"
+expect "http baseUrl calls" "$(calls)" 0
 
 # --- ticket-comment ------------------------------------------------------------
 

@@ -41,6 +41,11 @@ esac
 
 base=$(setting baseUrl)
 base=${base%/}
+# The API key goes with every call: never over plain http.
+case $base in
+  https://*) ;;
+  *) die "setting baseUrl must start with https://" ;;
+esac
 db=$(setting database)
 login=$(setting login)
 # The key stays in stdin: it is only read by jq, never put in an argv.
@@ -51,6 +56,16 @@ key=$(field .input.key)
 url=$(field .input.url)
 case $issue in
   '' | *[!0-9]*) die "issue reference '$issue' is not a record id" ;;
+esac
+# A 14-17 /web# URL must name this model: the manifest's url pattern also
+# reads `web#model=<other>&id=42` and a bare `web#id=42` (one capture group).
+case ${url%%#*} in
+  */web | */web\?*)
+    case "&${url#*#}&" in
+      *"&model=$model&"*) ;;
+      *) die "$url is not a $model URL" ;;
+    esac
+    ;;
 esac
 
 # A ticket given as a key must be <keyPrefix><issue>. A ticket given as a URL
