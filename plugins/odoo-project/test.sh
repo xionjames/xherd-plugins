@@ -141,4 +141,168 @@ expect "h link" "$(link_of "$helpdesk" "see HD-7.")" "$base/web#id=7&model=helpd
 expect "h link none" "$(link_of "$helpdesk" "see XHD-7 and hd-7")" ""
 expect "h link not project" "$(link_of "$helpdesk" "see ODOO-7")" ""
 
+# --- odoo.sh: the two copies ---------------------------------------------------
+
+pscript="$root/plugins/odoo-project/odoo.sh"
+hscript="$root/plugins/odoo-helpdesk/odoo.sh"
+cmp -s "$pscript" "$hscript" || fail "the two odoo.sh copies differ"
+ok
+[ -x "$pscript" ] && [ -x "$hscript" ] || fail "odoo.sh is not executable"
+ok
+
+# --- odoo.sh against a fake curl -----------------------------------------------
+
+# The fake curl reads the JSON-RPC payload on stdin, logs it (one per line in
+# $FAKE_DIR/log, its URL in $FAKE_DIR/urls) and answers with the canned reply
+# $FAKE_DIR/reply/<service>.<method>, or object.<model>.<method> for
+# execute_kw. No reply file: it fails like an unreachable host.
+fake=$(mktemp -d)
+trap 'rm -rf "$fake"' EXIT
+mkdir "$fake/bin" "$fake/reply"
+apikey=sekret-api-key-123
+cat >"$fake/bin/curl" <<'EOF'
+#!/bin/sh
+for a in "$@"; do
+  case $a in *"$FAKE_KEY"*) echo "fake curl: the API key is in argv" >&2; exit 99 ;; esac
+done
+for a in "$@"; do url=$a; done
+payload=$(cat)
+printf '%s\n' "$payload" >>"$FAKE_DIR/log"
+printf '%s\n' "$url" >>"$FAKE_DIR/urls"
+name=$(printf '%s' "$payload" | jq -r '.params
+  | if .service == "object" then "object.\(.args[3]).\(.args[4])" else "\(.service).\(.method)" end')
+[ -f "$FAKE_DIR/reply/$name" ] || { echo "curl: (7) Failed to connect to odoo.example.com port 443" >&2; exit 7; }
+cat "$FAKE_DIR/reply/$name"
+EOF
+chmod +x "$fake/bin/curl"
+
+answer() { # <name> <reply json>
+  printf '%s' "$2" >"$fake/reply/$1"
+}
+
+# The stdin xherd sends: req <command> <key> <issue> [url] [settings to merge] [secrets]
+req() {
+  jq -nc --arg c "$1" --arg k "$2" --arg i "$3" --arg u "${4:-}" \
+    --argjson s "${5:-null}" --argjson sec "${6:-null}" --arg key "$apikey" '
+    {command: $c,
+     input: {key: $k, issue: $i, url: (if $u == "" then null else $u end), worktree: "/tmp/wt"},
+     settings: ({baseUrl: "https://odoo.example.com/", database: "db1", login: "me@example.com"}
+       + ($s // {}) | with_entries(select(.value != null))),
+     secrets: ($sec // {apiKey: $key})}'
+}
+
+# run_odoo <script> <model> <stdin>: sets out, err, rc; the log starts empty.
+run_odoo() {
+  : >"$fake/log"
+  : >"$fake/urls"
+  set +e
+  out=$(printf '%s' "$3" | FAKE_DIR="$fake" FAKE_KEY="$apikey" PATH="$fake/bin:$PATH" "$1" "$2" 2>"$fake/err")
+  rc=$?
+  set -e
+  err=$(cat "$fake/err")
+}
+
+# A failed call: exit 1, exactly one stderr line, no key anywhere.
+expect_error() { # <what> <stderr line>
+  [ "$rc" -ne 0 ] || fail "$1: exit 0, want a failure"
+  ok
+  expect "$1 stderr" "$err" "$2"
+  case "$out$err" in *"$apikey"*) fail "$1: the API key was printed" ;; esac
+  ok
+}
+
+calls() { wc -l <"$fake/log" | tr -d ' '; }
+logged() { # <line number> <jq filter>: a logged request, filtered
+  sed -n "${1}p" "$fake/log" | jq -c "$2"
+}
+
+# Project: ticket-get.
+answer common.authenticate '{"jsonrpc":"2.0","id":1,"result":7}'
+answer object.project.task.read '{"jsonrpc":"2.0","id":1,"result":[{"id":42,"name":"Fix the login","description":"<p>Steps</p>","stage_id":[3,"In Progress"],"create_uid":[2,"Mitchell Admin"]}]}'
+answer object.mail.message.search_read '{"jsonrpc":"2.0","id":1,"result":[{"id":9,"author_id":[5,"Marc Demo"],"body":"<p>first</p>","date":"2024-05-01 10:20:30"},{"id":12,"author_id":false,"body":"<p>second</p>","date":"2024-05-02 08:00:00"}]}'
+run_odoo "$pscript" project.task "$(req ticket-get ODOO-42 42)"
+expect "p get exit" "$rc" 0
+expect "p get" "$(printf '%s' "$out" | jq -cS .)" "$(jq -ncS '{
+  title: "Fix the login", body: "<p>Steps</p>", state: "In Progress",
+  url: "https://odoo.example.com/web#id=42&model=project.task&view_type=form",
+  author: "Mitchell Admin",
+  comments: [
+    {id: "9", kind: "comment", author: "Marc Demo", body: "<p>first</p>", createdAt: "2024-05-01T10:20:30Z"},
+    {id: "12", kind: "comment", author: "", body: "<p>second</p>", createdAt: "2024-05-02T08:00:00Z"}]}')"
+expect "p get stderr" "$err" ""
+expect "p get calls" "$(calls)" 3
+expect "p get url" "$(sed -n 1p "$fake/urls")" https://odoo.example.com/jsonrpc
+expect "p get auth" "$(logged 1 '[.jsonrpc, .method, .params.service, .params.method, .params.args]')" \
+  "[\"2.0\",\"call\",\"common\",\"authenticate\",[\"db1\",\"me@example.com\",\"$apikey\",{}]]"
+expect "p get read" "$(logged 2 '.params.args')" \
+  "[\"db1\",7,\"$apikey\",\"project.task\",\"read\",[[42]],{\"fields\":[\"name\",\"description\",\"stage_id\",\"create_uid\"]}]"
+expect "p get messages" "$(logged 3 '.params.args[3:]')" \
+  '["mail.message","search_read",[[["model","=","project.task"],["res_id","=",42],["message_type","=","comment"]]],{"fields":["id","author_id","body","date"],"order":"id asc"}]'
+
+# Helpdesk: the customer is the author; false fields read as "".
+answer object.helpdesk.ticket.read '{"jsonrpc":"2.0","id":1,"result":[{"id":42,"name":"Printer down","description":false,"stage_id":false,"create_uid":[2,"Mitchell Admin"],"partner_id":[8,"Azure Interior"]}]}'
+answer object.mail.message.search_read '{"jsonrpc":"2.0","id":1,"result":[]}'
+run_odoo "$hscript" helpdesk.ticket "$(req ticket-get HD-42 42)"
+expect "h get exit" "$rc" 0
+expect "h get" "$(printf '%s' "$out" | jq -cS .)" "$(jq -ncS '{
+  title: "Printer down", body: "", state: "",
+  url: "https://odoo.example.com/web#id=42&model=helpdesk.ticket&view_type=form",
+  author: "Azure Interior", comments: []}')"
+expect "h get read" "$(logged 2 '.params.args[3:]')" \
+  '["helpdesk.ticket","read",[[42]],{"fields":["name","description","stage_id","create_uid","partner_id"]}]'
+expect "h get messages model" "$(logged 3 '.params.args[5][0][0]')" '["model","=","helpdesk.ticket"]'
+answer object.helpdesk.ticket.read '{"jsonrpc":"2.0","id":1,"result":[{"id":42,"name":"Printer down","description":"<p>x</p>","stage_id":[1,"New"],"create_uid":[2,"Mitchell Admin"],"partner_id":false}]}'
+run_odoo "$hscript" helpdesk.ticket "$(req ticket-get HD-42 42)"
+expect "h get no partner" "$(printf '%s' "$out" | jq -r .author)" "Mitchell Admin"
+
+# Errors.
+answer common.authenticate '{"jsonrpc":"2.0","id":1,"result":false}'
+run_odoo "$pscript" project.task "$(req ticket-get ODOO-42 42)"
+expect_error "login refused" "odoo: login refused for me@example.com"
+expect "login refused calls" "$(calls)" 1
+answer common.authenticate '{"jsonrpc":"2.0","id":1,"result":7}'
+
+answer object.project.task.read '{"jsonrpc":"2.0","id":1,"result":[]}'
+run_odoo "$pscript" project.task "$(req ticket-get ODOO-42 42)"
+expect_error "not found" "odoo: project.task 42 not found"
+
+answer object.helpdesk.ticket.read '{"jsonrpc":"2.0","id":1,"error":{"code":200,"message":"Odoo Server Error","data":{"name":"builtins.KeyError","message":"Object helpdesk.ticket doesn'"'"'t exist\nmore detail"}}}'
+run_odoo "$hscript" helpdesk.ticket "$(req ticket-get HD-42 42)"
+expect_error "rpc error" "odoo: Object helpdesk.ticket doesn't exist"
+
+rm "$fake/reply/common.authenticate"
+run_odoo "$pscript" project.task "$(req ticket-get ODOO-42 42)"
+expect_error "unreachable" "odoo: cannot reach https://odoo.example.com/jsonrpc: curl: (7) Failed to connect to odoo.example.com port 443"
+answer common.authenticate '{"jsonrpc":"2.0","id":1,"result":7}'
+
+run_odoo "$pscript" project.task "$(req ticket-get ODOO-42 42 "" '{"login":null}')"
+expect_error "missing login" "odoo: setting login is not set"
+expect "missing login calls" "$(calls)" 0
+run_odoo "$pscript" project.task "$(req ticket-get ODOO-42 42 "" "" '{}')"
+expect_error "missing key" "odoo: setting apiKey is not set"
+expect "missing key calls" "$(calls)" 0
+
+run_odoo "$pscript" project.task "$(req ticket-delete ODOO-42 42)"
+expect_error "unknown command" "odoo: unknown command ticket-delete"
+
+# keyPrefix: a key must carry it (the plugin's default when unset or empty);
+# a ticket given as a URL (key #42) skips the check.
+answer object.project.task.read '{"jsonrpc":"2.0","id":1,"result":[{"id":42,"name":"Fix the login","description":false,"stage_id":false,"create_uid":false}]}'
+answer object.mail.message.search_read '{"jsonrpc":"2.0","id":1,"result":[]}'
+run_odoo "$pscript" project.task "$(req ticket-get ODOO-42 42 "" '{"keyPrefix":"ODOO-"}')"
+expect "prefix default" "$rc" 0
+run_odoo "$pscript" project.task "$(req ticket-get ODOO-42 42 "" '{"keyPrefix":""}')"
+expect "prefix empty" "$rc" 0
+run_odoo "$pscript" project.task "$(req ticket-get ODOO-42 42 "" '{"keyPrefix":"TASK-"}')"
+expect_error "prefix other" "odoo: key ODOO-42 does not match the prefix TASK- (setting keyPrefix)"
+expect "prefix other calls" "$(calls)" 0
+run_odoo "$pscript" project.task "$(req ticket-get ODOO-42 43)"
+expect_error "prefix issue" "odoo: key ODOO-42 does not match the prefix ODOO- (setting keyPrefix)"
+run_odoo "$hscript" helpdesk.ticket "$(req ticket-get ODOO-42 42)"
+expect_error "prefix helpdesk" "odoo: key ODOO-42 does not match the prefix HD- (setting keyPrefix)"
+expect "prefix helpdesk calls" "$(calls)" 0
+run_odoo "$pscript" project.task "$(req ticket-get "#42" 42 "https://odoo.example.com/odoo/tasks/42" '{"keyPrefix":"TASK-"}')"
+expect "prefix url" "$rc" 0
+expect "prefix url title" "$(printf '%s' "$out" | jq -r .title)" "Fix the login"
+
 echo "ok $n"
