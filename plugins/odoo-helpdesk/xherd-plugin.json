@@ -1,0 +1,69 @@
+{
+  "name": "odoo-helpdesk",
+  "kind": "tracker",
+  "version": "0.1.0",
+  "label": "Odoo Helpdesk",
+  "description": "Turns Odoo Helpdesk ticket keys (HD-42) into links to your Odoo site, reads ticket URLs of that site (Odoo 14 to 19), and shows the ticket and its chatter through Odoo's JSON-RPC API. Helpdesk is an Odoo Enterprise app.",
+  "settings": [
+    {
+      "key": "baseUrl",
+      "label": "Odoo site (https://yourcompany.odoo.com, no trailing slash)",
+      "required": true
+    },
+    {
+      "key": "database",
+      "label": "Odoo database name",
+      "required": true
+    },
+    {
+      "key": "login",
+      "label": "Odoo login (the user's email)",
+      "required": true
+    },
+    {
+      "key": "apiKey",
+      "label": "Odoo API key (Preferences → Account Security → New API Key)",
+      "secret": true,
+      "required": true
+    },
+    {
+      "key": "keyPrefix",
+      "label": "Ticket key prefix; links and key reading use HD- until xherd can put settings in patterns",
+      "default": "HD-"
+    }
+  ],
+  "commands": {
+    "ticket-get": ["./odoo.sh", "helpdesk.ticket"],
+    "ticket-comment": ["./odoo.sh", "helpdesk.ticket"]
+  },
+  "data": {
+    "tracker": {
+      "links": [
+        {
+          "pattern": "\\bHD-(\\d+)\\b",
+          "url": "{baseUrl}/web#id={1}&model=helpdesk.ticket&view_type=form"
+        }
+      ],
+      "key": "^HD-(\\d+)$",
+      "url": "{baseUrl}/(?:web(?:\\?[^#]*)?#(?:[^#]*&)?id=|odoo/(?:[^?#]*/)?(?:tickets|helpdesk\\.ticket)/)(\\d+)(?:&(?:[^#]*&)?model=helpdesk\\.ticket(?:&.*)?|[/?#].*)?$"
+    }
+  },
+  "requires": [
+    {
+      "name": "curl",
+      "instructions": {
+        "macos": "curl ships with macOS",
+        "linux": "Install curl with your package manager (apt install curl)",
+        "any": "See https://curl.se/download.html"
+      }
+    },
+    {
+      "name": "jq",
+      "instructions": {
+        "macos": "brew install jq",
+        "linux": "Install jq with your package manager (apt install jq)",
+        "any": "See https://jqlang.org/download/"
+      }
+    }
+  ]
+}

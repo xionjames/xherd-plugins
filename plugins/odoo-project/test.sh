@@ -7,6 +7,7 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
 project="$root/plugins/odoo-project/xherd-plugin.json"
+helpdesk="$root/plugins/odoo-helpdesk/xherd-plugin.json"
 base=https://odoo.example.com
 n=0
 
@@ -90,5 +91,54 @@ expect "p key trailing" "$(key_id "$project" ODOO-42x)" ""
 
 expect "p link" "$(link_of "$project" "see ODOO-7.")" "$base/web#id=7&model=project.task&view_type=form"
 expect "p link none" "$(link_of "$project" "see XODOO-7 and odoo-7")" ""
+
+# --- helpdesk manifest -------------------------------------------------------
+
+jq empty "$helpdesk" || fail "$helpdesk is not JSON"
+ok
+expect "helpdesk name" "$(jq -r .name "$helpdesk")" odoo-helpdesk
+expect "helpdesk kind" "$(jq -r .kind "$helpdesk")" tracker
+expect "helpdesk version" "$(jq -r .version "$helpdesk")" 0.1.0
+expect "helpdesk command" "$(jq -c '.commands["ticket-get"]' "$helpdesk")" '["./odoo.sh","helpdesk.ticket"]'
+expect "helpdesk comment command" "$(jq -c '.commands["ticket-comment"]' "$helpdesk")" '["./odoo.sh","helpdesk.ticket"]'
+expect "helpdesk settings" "$(jq -c '[.settings[].key]' "$helpdesk")" '["baseUrl","database","login","apiKey","keyPrefix"]'
+expect "helpdesk secret" "$(jq -c '[.settings[] | select(.secret) | .key]' "$helpdesk")" '["apiKey"]'
+expect "helpdesk keyPrefix" "$(jq -r '.settings[] | select(.key == "keyPrefix") | .default' "$helpdesk")" HD-
+expect "helpdesk requires" "$(jq -c '[.requires[].name]' "$helpdesk")" '["curl","jq"]'
+expect "helpdesk no checks" "$(jq -c '[.checks, .hosts, .data.tracker.hosts, .build]' "$helpdesk")" '[null,null,null,null]'
+expect "helpdesk url length" "$(jq '.data.tracker.url | length <= 200' "$helpdesk")" true
+
+# --- helpdesk regexes --------------------------------------------------------
+
+# 14-17 web client URLs (id first, model after it).
+expect "h url 14" "$(url_id "$helpdesk" "$base/web#id=42&model=helpdesk.ticket&view_type=form")" 42
+expect "h url 14 query" "$(url_id "$helpdesk" "$base/web?debug=1#id=42&model=helpdesk.ticket&view_type=form")" 42
+expect "h url 14 action" "$(url_id "$helpdesk" "$base/web#id=42&cids=1&model=helpdesk.ticket&view_type=form")" 42
+# 18+ URLs.
+expect "h url 18 tickets" "$(url_id "$helpdesk" "$base/odoo/tickets/42")" 42
+expect "h url 18 helpdesk" "$(url_id "$helpdesk" "$base/odoo/helpdesk/1/tickets/42")" 42
+expect "h url 18 model" "$(url_id "$helpdesk" "$base/odoo/helpdesk.ticket/42")" 42
+expect "h url 18 query" "$(url_id "$helpdesk" "$base/odoo/helpdesk/1/tickets/42?debug=1")" 42
+# Not ours.
+expect "h url project 14" "$(url_id "$helpdesk" "$base/web#id=42&model=project.task&view_type=form")" ""
+expect "h url project 18" "$(url_id "$helpdesk" "$base/odoo/project/3/tasks/42")" ""
+expect "h url project 18 tasks" "$(url_id "$helpdesk" "$base/odoo/tasks/42")" ""
+expect "h url project 18 model" "$(url_id "$helpdesk" "$base/odoo/project.task/42")" ""
+expect "h url other model" "$(url_id "$helpdesk" "$base/web#id=42&model=helpdesk.ticket.type&view_type=form")" ""
+expect "h url other host" "$(url_id "$helpdesk" "https://other.example.com/odoo/tickets/42")" ""
+expect "h url host prefix" "$(url_id "$helpdesk" "https://odoo.example.com.evil.test/odoo/tickets/42")" ""
+# Same known limit as Project: `web#model=helpdesk.ticket&id=42` and a bare
+# `web#id=42` are read too.
+
+expect "h key" "$(key_id "$helpdesk" HD-42)" 42
+expect "h key bare" "$(key_id "$helpdesk" 42)" ""
+expect "h key hash" "$(key_id "$helpdesk" "#42")" ""
+expect "h key lower" "$(key_id "$helpdesk" hd-42)" ""
+expect "h key project" "$(key_id "$helpdesk" ODOO-42)" ""
+expect "h key trailing" "$(key_id "$helpdesk" HD-42x)" ""
+
+expect "h link" "$(link_of "$helpdesk" "see HD-7.")" "$base/web#id=7&model=helpdesk.ticket&view_type=form"
+expect "h link none" "$(link_of "$helpdesk" "see XHD-7 and hd-7")" ""
+expect "h link not project" "$(link_of "$helpdesk" "see ODOO-7")" ""
 
 echo "ok $n"
