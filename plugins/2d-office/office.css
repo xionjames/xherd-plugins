@@ -1,0 +1,55 @@
+/* 2D office: the room. Colours only from the kit tokens herd-tiles uses
+   (--ink, --live, --gate, --fence-strong), with fallbacks. The room is 960
+   units wide; office.js scales it to the view's width. */
+.office-wrap { position: relative; width: 100%; overflow: hidden; }
+.office-room { position: absolute; left: 0; top: 0; transform-origin: 0 0; color: var(--ink, #222); }
+.office-floor, .office-items { position: absolute; left: 0; top: 0; }
+
+/* A flow's band: a faint panel with the flow name on top. */
+.office-band { position: absolute; }
+.office-band::before {
+  content: ''; position: absolute; inset: 0; border-radius: 10px;
+  background: var(--ink, #222); opacity: 0.04;
+}
+.office-band-label {
+  position: absolute; left: 8px; top: 3px; right: 8px;
+  font-size: 13px; font-weight: 600; line-height: 18px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* A zone: the dashed floor shape and its label. */
+.office-zone { position: absolute; }
+.office-zone > svg { position: absolute; left: 0; top: 0; }
+.office-zone-label {
+  position: absolute; left: 8px; top: 2px; right: 8px;
+  font-size: 11px; line-height: 14px; opacity: 0.8;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.office-zone-desk { position: absolute; right: 10px; top: 6px; }
+
+/* A character or a box: one button in a 40 x 44 cell, moved with transform. */
+.office-item {
+  position: absolute; left: 0; top: 0; width: 40px; height: 44px;
+  margin: 0; padding: 0; border: 0; background: none;
+  color: var(--ink, #222); font: inherit; text-align: center; cursor: pointer;
+  transition: transform 900ms ease-in-out;
+}
+.office-item:focus-visible {
+  outline: 2px solid var(--live, #3a9a5a); outline-offset: 1px; border-radius: 6px;
+}
+.office-item:hover { background: rgba(128, 128, 128, 0.12); border-radius: 6px; }
+.office-item > svg.office-body { position: absolute; left: 4px; top: 0; }
+.office-item > svg.office-body.box { top: 12px; }
+.office-carried { position: absolute; right: -3px; top: 20px; }
+.office-carried svg { width: 20px; height: 18px; }
+.office-bubble { position: absolute; right: -4px; top: -10px; width: 18px; height: 20px; }
+.office-bubble svg { width: 18px; height: 20px; }
+.office-name {
+  position: absolute; left: -4px; right: -4px; top: 40px;
+  font-size: 9px; line-height: 11px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .office-item { transition: none; }
+}

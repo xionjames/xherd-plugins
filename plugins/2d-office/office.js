@@ -1,0 +1,177 @@
+// 2D office: the DOM side. Draws the room from layout.js, puts the items
+// that model.js places, and moves them with a CSS transform. A snapshot that
+// changes an item's zone makes the item walk; the first snapshot and a change
+// of flows place without walking.
+//
+// Names, labels and stages come from the Herd page: textContent only.
+(function () {
+  'use strict';
+
+  var wrap = document.getElementById('wrap');
+  var room = document.getElementById('room');
+  var floor = document.getElementById('floor');
+  var layer = document.getElementById('items');
+  var S = window.OfficeShapes;
+  var L = window.OfficeLayout;
+  var M = window.OfficeModel;
+
+  var flowsKey = null;   // JSON of the flows the floor was drawn for
+  var plan = null;       // the layout of those flows
+  var nodes = {};        // item key -> its button
+  var scale = 1;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function box(parent, cls, x, y, w, h) {
+    var d = el('div', cls);
+    d.style.left = x + 'px';
+    d.style.top = y + 'px';
+    d.style.width = w + 'px';
+    d.style.height = h + 'px';
+    parent.appendChild(d);
+    return d;
+  }
+
+  // The floor: a band per flow, a zone per stage, the desk and the rest area.
+  function drawFloor() {
+    floor.replaceChildren();
+    plan.bands.forEach(function (b) {
+      var d = box(floor, 'office-band', b.x, b.y, b.w, b.h);
+      d.appendChild(el('div', 'office-band-label', b.label));
+    });
+    Object.keys(plan.zones).forEach(function (k) {
+      var z = plan.zones[k];
+      var d = box(floor, 'office-zone', z.x, z.y, z.w, z.h);
+      d.appendChild(S.zone(z.w, z.h));
+      d.appendChild(el('div', 'office-zone-label', z.label));
+      if (k === 'desk') {
+        var dk = el('div', 'office-zone-desk');
+        dk.appendChild(S.desk());
+        d.appendChild(dk);
+      }
+    });
+    room.style.width = plan.width + 'px';
+    room.style.height = plan.height + 'px';
+    fit();
+  }
+
+  // Scale the room to the view's width; the wrapper takes the scaled height.
+  function fit() {
+    if (!plan) return;
+    var w = wrap.clientWidth || plan.width;
+    scale = Math.min(1, w / plan.width);
+    room.style.transform = 'scale(' + scale + ')';
+    wrap.style.height = Math.ceil(plan.height * scale) + 'px';
+  }
+
+  // Move a node to x, y; with `still` it jumps instead of walking.
+  function put(node, x, y, still) {
+    var t = 'translate(' + x + 'px, ' + y + 'px)';
+    if (node.dataset.at === t) return;
+    node.dataset.at = t;
+    if (still) {
+      node.style.transition = 'none';
+      node.style.transform = t;
+      void node.offsetWidth;
+      node.style.transition = '';
+    } else {
+      node.style.transform = t;
+    }
+  }
+
+  function click(node) {
+    var it = node._item;
+    if (it.jobId) xherdView.open(it.jobId);
+    else xherdView.openAgent(it.agentName);
+  }
+
+  function makeNode(it) {
+    var n = el('button', 'office-item');
+    n.type = 'button';
+    n.addEventListener('click', function () { click(n); });
+    var body = it.kind === 'character' ? S.character() : S.box();
+    body.setAttribute('class', 'office-body' + (it.kind === 'box' ? ' box' : ''));
+    n.appendChild(body);
+    n.appendChild(el('span', 'office-name'));
+    return n;
+  }
+
+  // What can change between snapshots: text, colour, bubble, carried box.
+  function update(n, it) {
+    n._item = it;
+    var text = it.label + ': ' + it.stage + ', ' + it.state;
+    n.setAttribute('aria-label', text);
+    n.title = text;
+    n.querySelector('.office-name').textContent = it.label;
+    if (it.hue) {
+      n.style.setProperty('--agent-hue', it.hue);
+      n.style.setProperty('--job-hue', it.hue);
+    } else {
+      n.style.removeProperty('--agent-hue');
+      n.style.removeProperty('--job-hue');
+    }
+    var carried = n.querySelector('.office-carried');
+    var wantBox = it.kind === 'character' && !!it.jobId;
+    if (wantBox && !carried) {
+      carried = el('span', 'office-carried');
+      carried.appendChild(S.box());
+      n.appendChild(carried);
+    } else if (!wantBox && carried) {
+      carried.remove();
+    }
+    var bubble = n.querySelector('.office-bubble');
+    if (it.bubble) {
+      if (!bubble || bubble.dataset.kind !== it.bubble) {
+        if (bubble) bubble.remove();
+        bubble = el('span', 'office-bubble');
+        bubble.dataset.kind = it.bubble;
+        bubble.appendChild(it.bubble === 'alert' ? S.bubbleAlert() : S.bubbleSpinner());
+        n.appendChild(bubble);
+      }
+    } else if (bubble) {
+      bubble.remove();
+    }
+  }
+
+  function draw(data) {
+    var flows = (data && data.flows) || [];
+    var key = JSON.stringify(flows);
+    var still = false;
+    if (key !== flowsKey) {
+      flowsKey = key;
+      plan = L.layout(flows);
+      drawFloor();
+      still = true;   // the first snapshot, or new zones: no walk
+    }
+
+    var placed = M.place(data);
+    var live = {};
+    placed.items.forEach(function (it) {
+      live[it.key] = true;
+      var n = nodes[it.key];
+      var fresh = !n;
+      if (fresh) {
+        n = nodes[it.key] = makeNode(it);
+        layer.appendChild(n);
+      }
+      update(n, it);
+      var p = L.slot(plan.zones[it.zoneKey], it.index);
+      put(n, p.x, p.y, still || fresh);
+    });
+    Object.keys(nodes).forEach(function (k) {
+      if (live[k]) return;
+      nodes[k].remove();
+      delete nodes[k];
+    });
+  }
+
+  if (typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(wrap);
+  else window.addEventListener('resize', fit);
+
+  xherdView.onData(draw);
+})();
