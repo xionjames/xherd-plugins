@@ -62,10 +62,10 @@
     fit();
   }
 
-  // The room keeps its 960-unit width; #wrap scrolls when the view is narrower.
+  // The room fills the view's width; below 960 units it keeps its width and #wrap scrolls.
   function fit() {
     if (!plan) return;
-    scale = 1;
+    scale = Math.max(1, wrap.clientWidth / plan.width);
     room.style.transform = 'scale(' + scale + ')';
     wrap.style.height = Math.ceil(plan.height * scale) + 'px';
   }
