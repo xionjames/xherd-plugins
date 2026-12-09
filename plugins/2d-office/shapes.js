@@ -61,8 +61,8 @@
     w = w || 120;
     h = h || 72;
     var s = svg(w, h);
-    s.appendChild(el('rect', { x: 1, y: 1, width: w - 2, height: h - 2, rx: 8 },
-      'fill: var(--ink, #222); fill-opacity: 0.05; stroke: var(--fence-strong, #8a8a8a); stroke-width: 1.5; stroke-dasharray: 5 4;'));
+    s.appendChild(el('rect', { x: 1, y: 1, width: w - 2, height: h - 2, rx: 12 },
+      'fill: var(--ink, #222); fill-opacity: 0.02; stroke: var(--fence-strong, #8a8a8a); stroke-opacity: 0.25; stroke-width: 1;'));
     return s;
   }
 

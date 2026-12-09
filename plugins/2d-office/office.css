@@ -9,7 +9,7 @@
 .office-band { position: absolute; }
 .office-band::before {
   content: ''; position: absolute; inset: 0; border-radius: 10px;
-  background: var(--ink, #222); opacity: 0.04;
+  background: var(--ink, #222); opacity: 0.02;
 }
 .office-band-label {
   position: absolute; left: 8px; top: 3px; right: 8px;
@@ -22,7 +22,7 @@
 .office-zone > svg { position: absolute; left: 0; top: 0; }
 .office-zone-label {
   position: absolute; left: 8px; top: 2px; right: 8px;
-  font-size: 11px; line-height: 14px; opacity: 0.8;
+  font-size: 11px; line-height: 14px; opacity: 0.5;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .office-zone-desk { position: absolute; right: 10px; top: 6px; }
