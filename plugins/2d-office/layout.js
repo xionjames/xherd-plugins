@@ -11,11 +11,11 @@
   var PAD = 12;        // room margin
   var GAP = 8;         // between zones and bands
   var HEAD_H = 24;     // a band's flow label
-  var ZONE_H = 110;
+  var ZONE_H = 130;
   var MAX_COLS = 6;
   var LABEL_H = 18;    // a zone's own label, at its top
-  var SLOT_W = 40;
-  var SLOT_H = 44;
+  var SLOT_W = 56;
+  var SLOT_H = 52;
 
   function layout(flows) {
     var zones = {};

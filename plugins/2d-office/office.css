@@ -27,9 +27,9 @@
 }
 .office-zone-desk { position: absolute; right: 10px; top: 6px; }
 
-/* A character or a box: one button in a 40 x 44 cell, moved with transform. */
+/* A character or a box: one button in a 56 x 52 cell, moved with transform. */
 .office-item {
-  position: absolute; left: 0; top: 0; width: 40px; height: 44px;
+  position: absolute; left: 0; top: 0; width: 56px; height: 52px;
   margin: 0; padding: 0; border: 0; background: none;
   color: var(--ink, #222); font: inherit; text-align: center; cursor: pointer;
   transition: transform 900ms ease-in-out;
