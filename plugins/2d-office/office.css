@@ -1,6 +1,7 @@
 /* 2D office: the room. Colours only from the kit tokens herd-tiles uses
-   (--ink, --live, --gate, --fence-strong), with fallbacks. The room is 960
-   units wide and is not scaled; the wrapper scrolls when the view is narrower. */
+   (--ink, --live, --gate, --fence-strong), with fallbacks. The room is at
+   least 960 units wide; fit() in office.js scales it up to the view's width,
+   and the wrapper scrolls when the view is narrower. */
 .office-wrap { position: relative; width: 100%; overflow: auto; }
 .office-room { position: absolute; left: 0; top: 0; transform-origin: 0 0; color: var(--ink, #222); }
 .office-floor, .office-items { position: absolute; left: 0; top: 0; }
