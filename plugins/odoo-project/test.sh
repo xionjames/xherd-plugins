@@ -390,8 +390,8 @@ expect "comment version error calls" "$(calls)" 2
 
 # Catalogue index: one entry per plugin folder, each naming the manifest at its path.
 catalog="$root/xherd-catalog.json"
-jq -e '.xherdCatalog == 1 and (.plugins | length) == 3' "$catalog" >/dev/null ||
-  fail "catalog: not xherdCatalog 1 with 3 plugins"
+jq -e '.xherdCatalog == 1 and (.plugins | length) == 4' "$catalog" >/dev/null ||
+  fail "catalog: not xherdCatalog 1 with 4 plugins"
 ok
 for name in flutter odoo-project odoo-helpdesk; do
   entry=$(jq -c --arg n "$name" '.plugins[] | select(.name == $n)' "$catalog")
