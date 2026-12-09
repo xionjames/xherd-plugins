@@ -1,6 +1,7 @@
 /* 2D office: the room's layout. Pure functions, no DOM.
-   layout(flows) -> {width, height, zones, bands}: one band per flow, one zone
-   per stage, then a "Waiting for you" desk strip and a "Resting area" strip.
+   layout(flows, counts) -> {width, height, zones, bands}: one band per flow,
+   one zone per stage, then a "Waiting for you" desk strip and a "Resting area"
+   strip. counts: zone key -> how many places it holds; a zone grows to fit them.
    slot(zone, index) -> {x, y}: where the index-th item of a zone stands.
    Zone keys: "<flow>|<stageId>", "desk", "rest". When two flows share a name
    the first one wins and the later one is not drawn. */
@@ -11,34 +12,54 @@
   var PAD = 12;        // room margin
   var GAP = 8;         // between zones and bands
   var HEAD_H = 24;     // a band's flow label
-  var ZONE_H = 130;
+  var ZONE_H = 130;    // the least a zone is
   var MAX_COLS = 6;
   var LABEL_H = 18;    // a zone's own label, at its top
   var SLOT_W = 56;
   var SLOT_H = 52;
 
-  function layout(flows) {
+  function cols(w) {
+    return Math.max(1, Math.floor((w - 2 * GAP) / SLOT_W));
+  }
+
+  // The height a zone of width w needs for its places, and at least ZONE_H.
+  function need(counts, key, w) {
+    var rows = Math.max(1, Math.ceil((counts[key] || 0) / cols(w)));
+    return Math.max(ZONE_H, LABEL_H + GAP + rows * SLOT_H + GAP);
+  }
+
+  function layout(flows, counts) {
     var zones = {};
     var bands = [];
     var seen = {};
     var y = PAD;
     var inner = ROOM_W - 2 * PAD;
+    counts = counts || {};
 
     (flows || []).forEach(function (f) {
       if (!f || seen[f.flow]) return;
       seen[f.flow] = true;
       var stages = f.stages || [];
-      var cols = Math.max(1, Math.min(stages.length, MAX_COLS));
-      var rows = Math.ceil(stages.length / cols);
-      var cellW = (inner - (cols - 1) * GAP) / cols;
-      var bandH = HEAD_H + rows * (ZONE_H + GAP);
+      var nCols = Math.max(1, Math.min(stages.length, MAX_COLS));
+      var cellW = (inner - (nCols - 1) * GAP) / nCols;
+      // A row of zones is as tall as its tallest zone.
+      var rowH = [];
+      stages.forEach(function (st, i) {
+        var r = Math.floor(i / nCols);
+        rowH[r] = Math.max(rowH[r] || 0, need(counts, f.flow + '|' + st.id, cellW));
+      });
+      var bandH = HEAD_H;
+      rowH.forEach(function (h) { bandH += h + GAP; });
       bands.push({ flow: f.flow, label: f.flow, x: PAD, y: y, w: inner, h: bandH });
       stages.forEach(function (st, i) {
+        var r = Math.floor(i / nCols);
+        var zy = y + HEAD_H;
+        for (var k = 0; k < r; k++) zy += rowH[k] + GAP;
         zones[f.flow + '|' + st.id] = {
-          x: PAD + (i % cols) * (cellW + GAP),
-          y: y + HEAD_H + Math.floor(i / cols) * (ZONE_H + GAP),
+          x: PAD + (i % nCols) * (cellW + GAP),
+          y: zy,
           w: cellW,
-          h: ZONE_H,
+          h: rowH[r],
           label: st.name || st.role || st.id,
           flowLabel: f.flow
         };
@@ -46,25 +67,23 @@
       y += bandH + GAP;
     });
 
-    zones.desk = { x: PAD, y: y, w: inner, h: ZONE_H, label: 'Waiting for you', flowLabel: '' };
-    y += ZONE_H + GAP;
-    zones.rest = { x: PAD, y: y, w: inner, h: ZONE_H, label: 'Resting area', flowLabel: '' };
-    y += ZONE_H + PAD;
+    var deskH = need(counts, 'desk', inner);
+    zones.desk = { x: PAD, y: y, w: inner, h: deskH, label: 'Waiting for you', flowLabel: '' };
+    y += deskH + GAP;
+    var restH = need(counts, 'rest', inner);
+    zones.rest = { x: PAD, y: y, w: inner, h: restH, label: 'Resting area', flowLabel: '' };
+    y += restH + PAD;
 
     return { width: ROOM_W, height: y, zones: zones, bands: bands };
   }
 
-  // The index-th place in a zone: a grid under the label; past the last
-  // place, items stack on the grid with a small offset.
+  // The index-th place in a zone: a grid under the label, filled row by row.
+  // layout() makes the zone tall enough for every place, so there is no overflow.
   function slot(zone, index) {
-    var cols = Math.max(1, Math.floor((zone.w - 2 * GAP) / SLOT_W));
-    var rows = Math.max(1, Math.floor((zone.h - LABEL_H - GAP) / SLOT_H));
-    var cap = cols * rows;
-    var i = index % cap;
-    var lap = Math.floor(index / cap);
+    var c = cols(zone.w);
     return {
-      x: zone.x + GAP + (i % cols) * SLOT_W + lap * 4,
-      y: zone.y + LABEL_H + Math.floor(i / cols) * SLOT_H + lap * 4
+      x: zone.x + GAP + (index % c) * SLOT_W,
+      y: zone.y + LABEL_H + Math.floor(index / c) * SLOT_H
     };
   }
 

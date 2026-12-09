@@ -16,8 +16,8 @@
   var M = window.OfficeModel;
 
   var RECONNECT_GAP_MS = 10000;  // no snapshot this long: the next one places without walking
-  var flowsKey = null;   // JSON of the flows the floor was drawn for
-  var plan = null;       // the layout of those flows
+  var flowsKey = null;   // JSON of the layout the floor was drawn for
+  var plan = null;       // that layout
   var nodes = {};        // item key -> its button
   var scale = 1;
   var lastAt = 0;        // when the last snapshot arrived
@@ -141,18 +141,26 @@
 
   function draw(data) {
     var flows = (data && data.flows) || [];
-    var key = JSON.stringify(flows);
     var now = Date.now();
     var still = now - lastAt > RECONNECT_GAP_MS;   // after a reconnect: no walk
     lastAt = now;
-    if (key !== flowsKey) {
-      flowsKey = key;
-      plan = L.layout(flows);
-      drawFloor();
-      still = true;   // the first snapshot, or new zones: no walk
-    }
 
     var placed = M.place(data);
+    var counts = {};
+    Object.keys(placed.zones).forEach(function (k) {
+      counts[k] = placed.zones[k].length;
+    });
+    // A zone grows when it holds more places: the floor is redrawn only when
+    // the layout's geometry or labels change.
+    var next = L.layout(flows, counts);
+    var geo = JSON.stringify(next);
+    if (geo !== flowsKey) {
+      flowsKey = geo;
+      plan = next;
+      drawFloor();
+      still = true;   // the first snapshot, or the floor changed: no walk
+    }
+
     var live = {};
     placed.items.forEach(function (it) {
       live[it.key] = true;
