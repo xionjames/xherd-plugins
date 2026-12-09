@@ -15,6 +15,13 @@
     return job.status !== 'done' && job.status !== 'cancelled';
   }
 
+  // A colour that stays the same for one agent name: the kit's agentHue() formula.
+  function agentHue(name) {
+    var h = 0;
+    for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+    return 'hsl(' + (70 + (h % 250)) + ' 62% 48%)';
+  }
+
   function place(data) {
     var jobs = (data && data.agents) || [];
     var saved = (data && data.savedAgents) || [];
@@ -64,7 +71,8 @@
         key: 'a:' + a.name,
         kind: 'character',
         label: a.label || a.name,
-        agentName: a.name
+        agentName: a.name,
+        hue: agentHue(a.name)
       };
       if (lead) {
         carried[lead.id] = true;
@@ -73,7 +81,6 @@
         item.state = stateOf(lead);
         item.bubble = bubbleOf(lead);
         item.jobId = lead.id;
-        item.hue = lead.hue;
       } else {
         item.zoneKey = 'rest';
         item.stage = 'Resting area';
