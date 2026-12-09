@@ -171,6 +171,26 @@
       nodes[k].remove();
       delete nodes[k];
     });
+    keyOrder(placed.zones);
+  }
+
+  // Keyboard order: the desk, the bands' zones in flow order, then the rest.
+  // Only out-of-place buttons move, so most of them keep their place in the DOM.
+  function keyOrder(zones) {
+    var order = ['desk'];
+    Object.keys(plan.zones).forEach(function (k) {
+      if (k !== 'desk' && k !== 'rest') order.push(k);
+    });
+    order.push('rest');
+    var prev = null;
+    order.forEach(function (k) {
+      (zones[k] || []).forEach(function (key) {
+        var n = nodes[key];
+        var at = prev ? prev.nextElementSibling : layer.firstElementChild;
+        if (at !== n) layer.insertBefore(n, at);
+        prev = n;
+      });
+    });
   }
 
   if (typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(wrap);
