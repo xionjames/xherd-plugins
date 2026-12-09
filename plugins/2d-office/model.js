@@ -99,7 +99,7 @@
         label: j.name || j.id,
         stage: j.stageName || j.stage || '',
         state: stateOf(j),
-        bubble: bubbleOf(j),
+        bubble: j.needsYou ? null : bubbleOf(j),
         jobId: j.id,
         hue: j.hue
       });
