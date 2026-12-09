@@ -44,8 +44,33 @@
     return s;
   }
 
+  // A desk seen from the front: a top, a monitor and two legs. Uses --ink and --paper.
+  function desk() {
+    var s = svg(48, 36);
+    s.appendChild(el('ellipse', { cx: 24, cy: 33, rx: 20, ry: 2.5 }, 'fill: var(--ink, #222); opacity: 0.15;'));
+    s.appendChild(el('rect', { x: 15, y: 4, width: 18, height: 12, rx: 1.5 }, 'fill: var(--paper, #f4e3cf);' + STROKE));
+    s.appendChild(el('path', { d: 'M24 16 V20' }, 'fill: none;' + STROKE));
+    s.appendChild(el('rect', { x: 4, y: 20, width: 40, height: 5, rx: 1.5 }, 'fill: var(--paper, #f4e3cf);' + STROKE));
+    s.appendChild(el('path', { d: 'M8 25 V31 M40 25 V31' }, 'fill: none;' + STROKE));
+    return s;
+  }
+
+  // A floor patch for a stage, desk strip or resting area: a rounded, dashed
+  // rectangle. w and h are in room units (default 120 x 72); the label is not
+  // part of the shape, office.js adds it as text.
+  function zone(w, h) {
+    w = w || 120;
+    h = h || 72;
+    var s = svg(w, h);
+    s.appendChild(el('rect', { x: 1, y: 1, width: w - 2, height: h - 2, rx: 8 },
+      'fill: var(--ink, #222); fill-opacity: 0.05; stroke: var(--fence-strong, #8a8a8a); stroke-width: 1.5; stroke-dasharray: 5 4;'));
+    return s;
+  }
+
   window.OfficeShapes = {
     character: character,
-    box: box
+    box: box,
+    desk: desk,
+    zone: zone
   };
 })();
