@@ -16,7 +16,8 @@
   var M = window.OfficeModel;
 
   var RECONNECT_GAP_MS = 10000;  // no snapshot this long: the next one places without walking
-  var flowsKey = null;   // JSON of the layout the floor was drawn for
+  var geoKey = null;     // JSON of the layout the floor was drawn for
+  var flowsKey = null;   // JSON of the flows the last snapshot carried
   var plan = null;       // that layout
   var nodes = {};        // item key -> its button
   var scale = 1;
@@ -151,14 +152,19 @@
       counts[k] = placed.zones[k].length;
     });
     // A zone grows when it holds more places: the floor is redrawn only when
-    // the layout's geometry or labels change.
+    // the layout's geometry or labels change. A geometry change alone does
+    // not stop the characters walking; a new flow list does.
+    var flowsJson = JSON.stringify(flows);
+    if (flowsJson !== flowsKey) {
+      flowsKey = flowsJson;
+      still = true;   // the first snapshot, or a new flow list: no walk
+    }
     var next = L.layout(flows, counts);
     var geo = JSON.stringify(next);
-    if (geo !== flowsKey) {
-      flowsKey = geo;
+    if (geo !== geoKey) {
+      geoKey = geo;
       plan = next;
       drawFloor();
-      still = true;   // the first snapshot, or the floor changed: no walk
     }
 
     var live = {};
