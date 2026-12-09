@@ -62,11 +62,10 @@
     fit();
   }
 
-  // Scale the room to the view's width; the wrapper takes the scaled height.
+  // The room keeps its 960-unit width; #wrap scrolls when the view is narrower.
   function fit() {
     if (!plan) return;
-    var w = wrap.clientWidth || plan.width;
-    scale = Math.min(1, w / plan.width);
+    scale = 1;
     room.style.transform = 'scale(' + scale + ')';
     wrap.style.height = Math.ceil(plan.height * scale) + 'px';
   }
