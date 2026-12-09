@@ -22,15 +22,14 @@
 
   var STROKE = 'stroke: var(--ink, #222); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round;';
 
-  // A person seen from the front: head, eyes, a body tinted by --agent-hue.
+  // An agent seen as a small ghost: a round top, a wavy hem and two dot eyes,
+  // filled with --agent-hue and no outline.
   function character() {
-    var s = svg(32, 40);
-    s.appendChild(el('ellipse', { cx: 16, cy: 37, rx: 10, ry: 2.5 }, 'fill: var(--ink, #222); opacity: 0.15;'));
-    s.appendChild(el('path', { d: 'M6 35 V28 Q6 21 16 21 Q26 21 26 28 V35 Z' },
-      'fill: var(--agent-hue, #7a8ca5);' + STROKE));
-    s.appendChild(el('circle', { cx: 16, cy: 11, r: 8 }, 'fill: var(--paper, #f4e3cf);' + STROKE));
-    s.appendChild(el('circle', { cx: 12.8, cy: 11, r: 1.2 }, 'fill: var(--ink, #222);'));
-    s.appendChild(el('circle', { cx: 19.2, cy: 11, r: 1.2 }, 'fill: var(--ink, #222);'));
+    var s = svg(28, 32);
+    s.appendChild(el('path', { d: 'M3 28 V13 A11 11 0 0 1 25 13 V28 Q21.33 32 17.67 28 Q14 32 10.33 28 Q6.67 32 3 28 Z' },
+      'fill: var(--agent-hue, #7a8ca5);'));
+    s.appendChild(el('circle', { cx: 10.5, cy: 13, r: 1.6 }, 'fill: var(--ink, #222);'));
+    s.appendChild(el('circle', { cx: 17.5, cy: 13, r: 1.6 }, 'fill: var(--ink, #222);'));
     return s;
   }
 
