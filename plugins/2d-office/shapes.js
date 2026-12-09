@@ -76,20 +76,14 @@
     return s;
   }
 
-  // A speech bubble with a turning arc: the agent is working. The arc turns with
-  // SMIL (animateTransform), so no CSS or script is needed. Uses --live.
+  // A speech bubble with a turning arc: the agent is working. The arc has the class
+  // office-spin, which office.css turns (and stops under reduced motion). Uses --live.
   function bubbleSpinner() {
     var s = svg(24, 26);
     s.appendChild(el('path', { d: 'M4 3 H20 Q22 3 22 5 V16 Q22 18 20 18 H15 L12 23 L9 18 H4 Q2 18 2 16 V5 Q2 3 4 3 Z' },
       'fill: var(--paper, #f4e3cf);' + STROKE));
-    var arc = el('path', { d: 'M12 6.5 A4.5 4.5 0 1 1 7.5 11' },
-      'fill: none; stroke: var(--live, #3a9a5a); stroke-width: 2; stroke-linecap: round;');
-    var turn = el('animateTransform', {
-      attributeName: 'transform', type: 'rotate',
-      from: '0 12 11', to: '360 12 11', dur: '1s', repeatCount: 'indefinite'
-    });
-    arc.appendChild(turn);
-    s.appendChild(arc);
+    s.appendChild(el('path', { d: 'M12 6.5 A4.5 4.5 0 1 1 7.5 11', 'class': 'office-spin' },
+      'fill: none; stroke: var(--live, #3a9a5a); stroke-width: 2; stroke-linecap: round;'));
     return s;
   }
 

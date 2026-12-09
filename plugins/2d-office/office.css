@@ -50,6 +50,14 @@
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
+/* The spinner's arc turns about the bubble's centre (12, 11 in its 24 x 26 box). */
+.office-spin {
+  transform-box: view-box; transform-origin: 12px 11px;
+  animation: office-spin 1s linear infinite;
+}
+@keyframes office-spin { to { transform: rotate(360deg); } }
+
 @media (prefers-reduced-motion: reduce) {
   .office-item { transition: none; }
+  .office-spin { animation: none; }
 }
