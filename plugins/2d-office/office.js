@@ -130,7 +130,7 @@
         if (bubble) bubble.remove();
         bubble = el('span', 'office-bubble');
         bubble.dataset.kind = it.bubble;
-        bubble.appendChild(it.bubble === 'alert' ? S.bubbleAlert() : S.bubbleSpinner());
+        bubble.appendChild(it.bubble === 'alert' ? S.handRaised() : S.bubbleSpinner());
         n.appendChild(bubble);
       }
     } else if (bubble) {

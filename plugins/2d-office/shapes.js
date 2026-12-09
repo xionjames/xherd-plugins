@@ -66,13 +66,13 @@
     return s;
   }
 
-  // A speech bubble with an exclamation mark: the agent needs you. Filled with --gate.
-  function bubbleAlert() {
+  // A raised hand: the agent needs you. An index finger up over a fist and a thumb.
+  // Filled with --gate.
+  function handRaised() {
     var s = svg(24, 26);
-    s.appendChild(el('path', { d: 'M4 3 H20 Q22 3 22 5 V16 Q22 18 20 18 H15 L12 23 L9 18 H4 Q2 18 2 16 V5 Q2 3 4 3 Z' },
-      'fill: var(--gate, #e0a030);' + STROKE));
-    s.appendChild(el('path', { d: 'M12 7 V12' }, 'fill: none;' + STROKE + ' stroke-width: 2;'));
-    s.appendChild(el('circle', { cx: 12, cy: 15, r: 1.2 }, 'fill: var(--ink, #222);'));
+    s.appendChild(el('rect', { x: 8, y: 2, width: 4, height: 13, rx: 2 }, 'fill: var(--gate, #e0a030);' + STROKE));
+    s.appendChild(el('rect', { x: 5, y: 11, width: 14, height: 13, rx: 4 }, 'fill: var(--gate, #e0a030);' + STROKE));
+    s.appendChild(el('rect', { x: 2, y: 15, width: 5, height: 4, rx: 2 }, 'fill: var(--gate, #e0a030);' + STROKE));
     return s;
   }
 
@@ -98,7 +98,7 @@
     box: box,
     desk: desk,
     zone: zone,
-    bubbleAlert: bubbleAlert,
+    handRaised: handRaised,
     bubbleSpinner: bubbleSpinner
   };
 })();
