@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var SHAPES = ['character', 'box', 'desk', 'zone'];
+  var SHAPES = ['character', 'box', 'desk', 'zone', 'bubbleAlert', 'bubbleSpinner'];
   var SIZES = [0.75, 1, 2];
   var HUES = { character: '--agent-hue', box: '--job-hue' };
 
