@@ -12,11 +12,11 @@
   var PAD = 12;        // room margin
   var GAP = 8;         // between zones and bands
   var HEAD_H = 24;     // a band's flow label
-  var ZONE_H = 130;    // the least a zone is
+  var ZONE_H = 150;    // the least a zone is
   var MAX_COLS = 6;
   var LABEL_H = 18;    // a zone's own label, at its top
-  var SLOT_W = 56;
-  var SLOT_H = 52;
+  var SLOT_W = 64;
+  var SLOT_H = 60;
 
   function cols(w) {
     return Math.max(1, Math.floor((w - 2 * GAP) / SLOT_W));
