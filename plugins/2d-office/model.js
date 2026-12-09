@@ -2,7 +2,7 @@
    place(data) -> {zones, items}, from a protocol v1 snapshot
    ({agents: jobs, savedAgents, flows}).
    items: one per non-archived saved agent (kind "character") and one per live
-   job nobody carries (kind "box"), each
+   job nobody carries and whose agent is not archived (kind "box"), each
      {key, kind, zoneKey, index, label, stage, state, bubble, jobId, agentName, hue}
    key is "a:<agent name>" or "j:<job id>"; index is its place in the zone;
    bubble is "alert", "spinner" or null; state and stage are text for aria-label.
@@ -50,6 +50,8 @@
 
     var items = [];
     var carried = {};
+    var archived = {};
+    saved.forEach(function (a) { if (a.archived) archived[a.name] = true; });
 
     saved.forEach(function (a) {
       if (a.archived) return;
@@ -82,7 +84,7 @@
     });
 
     jobs.forEach(function (j) {
-      if (!live(j) || carried[j.id]) return;
+      if (!live(j) || carried[j.id] || (j.agent && archived[j.agent])) return;
       items.push({
         key: 'j:' + j.id,
         kind: 'box',
