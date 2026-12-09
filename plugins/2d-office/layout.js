@@ -28,6 +28,13 @@
     return Math.max(ZONE_H, LABEL_H + GAP + rows * SLOT_H + GAP);
   }
 
+  // True when some zone of the flow holds a place. A flow without one is not drawn.
+  function hasPlaces(counts, flow) {
+    return Object.keys(counts).some(function (k) {
+      return counts[k] > 0 && k.indexOf(flow + '|') === 0;
+    });
+  }
+
   function layout(flows, counts) {
     var zones = {};
     var bands = [];
@@ -39,6 +46,7 @@
     (flows || []).forEach(function (f) {
       if (!f || seen[f.flow]) return;
       seen[f.flow] = true;
+      if (!hasPlaces(counts, f.flow)) return;
       var stages = f.stages || [];
       var nCols = Math.max(1, Math.min(stages.length, MAX_COLS));
       var cellW = (inner - (nCols - 1) * GAP) / nCols;
