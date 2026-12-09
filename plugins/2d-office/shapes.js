@@ -54,7 +54,7 @@
     return s;
   }
 
-  // A floor patch for a stage, desk strip or resting area: a rounded, dashed
+  // A floor patch for a stage, desk strip or resting area: a rounded
   // rectangle. w and h are in room units (default 120 x 72); the label is not
   // part of the shape, office.js adds it as text.
   function zone(w, h) {

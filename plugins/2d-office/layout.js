@@ -3,7 +3,7 @@
    one zone per stage, then a "Waiting for you" desk strip and a "Resting area"
    strip. counts: zone key -> how many places it holds; a zone grows to fit them.
    slot(zone, index) -> {x, y}: where the index-th item of a zone stands.
-   Zone keys: "<flow>|<stageId>", "desk", "rest". When two flows share a name
+   Zone keys: the flow and the stage id joined by U+001F, "desk", "rest". When two flows share a name
    the first one wins and the later one is not drawn. */
 (function () {
   'use strict';
@@ -31,7 +31,7 @@
   // True when some zone of the flow holds a place. A flow without one is not drawn.
   function hasPlaces(counts, flow) {
     return Object.keys(counts).some(function (k) {
-      return counts[k] > 0 && k.indexOf(flow + '|') === 0;
+      return counts[k] > 0 && k.indexOf(flow + '\u001f') === 0;
     });
   }
 
@@ -54,7 +54,7 @@
       var rowH = [];
       stages.forEach(function (st, i) {
         var r = Math.floor(i / nCols);
-        rowH[r] = Math.max(rowH[r] || 0, need(counts, f.flow + '|' + st.id, cellW));
+        rowH[r] = Math.max(rowH[r] || 0, need(counts, f.flow + '\u001f' + st.id, cellW));
       });
       var bandH = HEAD_H;
       rowH.forEach(function (h) { bandH += h + GAP; });
@@ -63,7 +63,7 @@
         var r = Math.floor(i / nCols);
         var zy = y + HEAD_H;
         for (var k = 0; k < r; k++) zy += rowH[k] + GAP;
-        zones[f.flow + '|' + st.id] = {
+        zones[f.flow + '\u001f' + st.id] = {
           x: PAD + (i % nCols) * (cellW + GAP),
           y: zy,
           w: cellW,

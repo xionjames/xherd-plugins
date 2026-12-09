@@ -1,7 +1,8 @@
 // 2D office: the DOM side. Draws the room from layout.js, puts the items
 // that model.js places, and moves them with a CSS transform. A snapshot that
-// changes an item's zone makes the item walk; the first snapshot and a change
-// of flows place without walking.
+// changes an item's zone makes the item walk; the first snapshot, a change of
+// flows, and the first snapshot after a gap of 10 s (taken for a reconnect)
+// place without walking.
 //
 // Names, labels and stages come from the Herd page: textContent only.
 (function () {
@@ -112,9 +113,14 @@
     n.querySelector('.office-name').textContent = it.label;
     if (it.hue) {
       n.style.setProperty('--agent-hue', it.hue);
-      n.style.setProperty('--job-hue', it.hue);
     } else {
       n.style.removeProperty('--agent-hue');
+    }
+    // A box (and the box a character carries) takes the job's hue, not the agent's.
+    var boxHue = it.kind === 'character' ? it.jobHue : it.hue;
+    if (boxHue) {
+      n.style.setProperty('--job-hue', boxHue);
+    } else {
       n.style.removeProperty('--job-hue');
     }
     var carried = n.querySelector('.office-carried');

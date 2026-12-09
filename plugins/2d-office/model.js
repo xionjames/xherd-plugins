@@ -7,7 +7,7 @@
    key is "a:<agent name>" or "j:<job id>"; index is its place in the zone;
    bubble is "alert", "spinner" or null; state and stage are text for aria-label.
    zones: zoneKey -> item keys in place order (stable: sorted by key).
-   Zone keys match layout.js: "<flow>|<stageId>", "desk", "rest". */
+   Zone keys match layout.js: the flow and the stage id joined by U+001F, "desk", "rest". */
 (function () {
   'use strict';
 
@@ -36,12 +36,12 @@
     flows.forEach(function (f) {
       if (!f || seen[f.flow]) return;
       seen[f.flow] = true;
-      (f.stages || []).forEach(function (st) { stageKeys[f.flow + '|' + st.id] = true; });
+      (f.stages || []).forEach(function (st) { stageKeys[f.flow + '\u001f' + st.id] = true; });
     });
 
     function zoneOf(job) {
       if (job.needsYou) return 'desk';
-      var k = job.flow + '|' + job.stage;
+      var k = job.flow + '\u001f' + job.stage;
       return stageKeys[k] ? k : 'rest';
     }
 
@@ -77,10 +77,12 @@
       if (lead) {
         carried[lead.id] = true;
         item.zoneKey = zoneOf(lead);
-        item.stage = lead.stageName || lead.stage || '';
+        // At rest, the label says where the character stands, not the job's stage.
+        item.stage = item.zoneKey === 'rest' ? 'Resting area' : (lead.stageName || lead.stage || '');
         item.state = stateOf(lead);
         item.bubble = bubbleOf(lead);
         item.jobId = lead.id;
+        item.jobHue = lead.hue;
       } else {
         item.zoneKey = 'rest';
         item.stage = 'Resting area';
