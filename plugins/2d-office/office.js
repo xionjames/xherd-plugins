@@ -15,10 +15,12 @@
   var L = window.OfficeLayout;
   var M = window.OfficeModel;
 
+  var RECONNECT_GAP_MS = 10000;  // no snapshot this long: the next one places without walking
   var flowsKey = null;   // JSON of the flows the floor was drawn for
   var plan = null;       // the layout of those flows
   var nodes = {};        // item key -> its button
   var scale = 1;
+  var lastAt = 0;        // when the last snapshot arrived
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -141,7 +143,9 @@
   function draw(data) {
     var flows = (data && data.flows) || [];
     var key = JSON.stringify(flows);
-    var still = false;
+    var now = Date.now();
+    var still = now - lastAt > RECONNECT_GAP_MS;   // after a reconnect: no walk
+    lastAt = now;
     if (key !== flowsKey) {
       flowsKey = key;
       plan = L.layout(flows);
