@@ -46,4 +46,48 @@ expect "catalog url" "$(printf '%s' "$entry" | jq -r .url)" https://github.com/x
 expect "catalog no ref" "$(printf '%s' "$entry" | jq 'has("ref")')" false
 expect "catalog description" "$(printf '%s' "$entry" | jq '.description | type')" '"string"'
 
+# --- sandbox -----------------------------------------------------------------
+# The Herd page runs the view in a sandboxed frame: no inline script, no
+# network, no storage, nothing built from strings.
+
+for f in "$here"/index.html "$here"/shapes-preview.html; do
+  name=$(basename "$f")
+  total=$(grep -oi '<script' "$f" | wc -l | tr -d ' ')
+  external=$(grep -oiE '<script[^>]*src=' "$f" | wc -l | tr -d ' ')
+  expect "$name inline script" "$total" "$external"
+  if grep -qiE '<[^>]*[[:space:]]on[a-z]+=' "$f"; then
+    fail "$name: has an on...= attribute"
+  fi
+  ok
+done
+
+for f in "$here"/*.js; do
+  name=$(basename "$f")
+  if grep -nEw 'eval|fetch|innerHTML|localStorage' "$f"; then
+    fail "$name: uses a word the sandbox forbids"
+  fi
+  ok
+done
+
+# --- index.html references ---------------------------------------------------
+
+refs=$(grep -oE '(src|href)="[^"]+"' "$here/index.html" | sed 's/^[a-z]*="//; s/"$//')
+[ -n "$refs" ] || fail "index.html: no references found"
+ok
+for ref in $refs; do
+  case "$ref" in
+    /api/v1/view-kit/xherd.css | /api/v1/view-kit/xherd-view.js) ok ;;
+    /* | *://*) fail "index.html: $ref is not an own file or a kit file" ;;
+    *) [ -f "$here/$ref" ] || fail "index.html: $ref does not exist"
+       ok ;;
+  esac
+done
+
+# --- shapes ------------------------------------------------------------------
+
+for shape in character box desk zone bubbleAlert bubbleSpinner; do
+  grep -qE "^[[:space:]]*$shape:" "$here/shapes.js" || fail "shapes.js: $shape is not exported"
+  ok
+done
+
 echo "ok $n"

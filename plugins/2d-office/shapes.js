@@ -1,5 +1,5 @@
 /* 2D office: the shapes. Each builder returns a new <svg> made with
-   createElementNS (no innerHTML). Colours come from CSS custom properties on
+   createElementNS (never from strings). Colours come from CSS custom properties on
    the host element, with fallbacks: --agent-hue (the agent's colour),
    --job-hue (a job box), --ink (strokes), --paper (light fills). */
 (function () {
