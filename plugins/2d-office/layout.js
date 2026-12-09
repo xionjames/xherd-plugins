@@ -39,7 +39,7 @@
           y: y + HEAD_H + Math.floor(i / cols) * (ZONE_H + GAP),
           w: cellW,
           h: ZONE_H,
-          label: st.role || st.id,
+          label: st.name || st.role || st.id,
           flowLabel: f.flow
         };
       });

@@ -22,7 +22,7 @@
 .office-zone > svg { position: absolute; left: 0; top: 0; }
 .office-zone-label {
   position: absolute; left: 8px; top: 2px; right: 8px;
-  font-size: 11px; line-height: 14px; opacity: 0.5;
+  font-size: 11px; line-height: 14px; opacity: 1;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .office-zone-desk { position: absolute; right: 10px; top: 6px; }
