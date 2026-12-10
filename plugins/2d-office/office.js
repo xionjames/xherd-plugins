@@ -4,6 +4,12 @@
 // flows, and the first snapshot after a gap of 10 s (taken for a reconnect)
 // place without walking.
 //
+// Known limit: the kit posts `ready` once and gives the view no reconnect
+// signal, so the 10 s gap is only a stand-in. A reconnect shorter than 10 s
+// makes the items walk to their places, and a quiet Herd page that sends
+// nothing for 10 s is also taken for a reconnect. Replace the gap when the kit
+// reports a reconnect.
+//
 // Names, labels and stages come from the Herd page: textContent only.
 (function () {
   'use strict';
