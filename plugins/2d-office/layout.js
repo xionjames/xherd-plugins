@@ -17,14 +17,15 @@
   var LABEL_H = 18;    // a zone's own label, at its top
   var SLOT_W = 64;
   var SLOT_H = 60;
+  var DESK_RESERVE = 64; // the desk image's 58 units at the strip's right, and a gap
 
-  function cols(w) {
-    return Math.max(1, Math.floor((w - 2 * GAP) / SLOT_W));
+  function cols(w, reserve) {
+    return Math.max(1, Math.floor((w - (reserve || 0) - 2 * GAP) / SLOT_W));
   }
 
   // The height a zone of width w needs for its places, and at least ZONE_H.
-  function need(counts, key, w) {
-    var rows = Math.max(1, Math.ceil((counts[key] || 0) / cols(w)));
+  function need(counts, key, w, reserve) {
+    var rows = Math.max(1, Math.ceil((counts[key] || 0) / cols(w, reserve)));
     return Math.max(ZONE_H, LABEL_H + GAP + rows * SLOT_H + GAP);
   }
 
@@ -75,8 +76,8 @@
       y += bandH + GAP;
     });
 
-    var deskH = need(counts, 'desk', inner);
-    zones.desk = { x: PAD, y: y, w: inner, h: deskH, label: 'Waiting for you', flowLabel: '' };
+    var deskH = need(counts, 'desk', inner, DESK_RESERVE);
+    zones.desk = { x: PAD, y: y, w: inner, h: deskH, reserve: DESK_RESERVE, label: 'Waiting for you', flowLabel: '' };
     y += deskH + GAP;
     var restH = need(counts, 'rest', inner);
     zones.rest = { x: PAD, y: y, w: inner, h: restH, label: 'Resting area', flowLabel: '' };
@@ -88,7 +89,7 @@
   // The index-th place in a zone: a grid under the label, filled row by row.
   // layout() makes the zone tall enough for every place, so there is no overflow.
   function slot(zone, index) {
-    var c = cols(zone.w);
+    var c = cols(zone.w, zone.reserve);
     return {
       x: zone.x + GAP + (index % c) * SLOT_W,
       y: zone.y + LABEL_H + Math.floor(index / c) * SLOT_H
