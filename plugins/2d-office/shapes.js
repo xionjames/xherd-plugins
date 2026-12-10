@@ -66,13 +66,17 @@
     return s;
   }
 
-  // A raised hand: the agent needs you. An index finger up over a fist and a thumb.
-  // Filled with --gate.
+  // A raised hand, as the ✋ emoji: an open palm with four fingers up (the middle
+  // ones tallest) and a thumb to the left. Filled with --gate.
   function handRaised() {
     var s = svg(24, 26);
-    s.appendChild(el('rect', { x: 8, y: 2, width: 4, height: 13, rx: 2 }, 'fill: var(--gate, #e0a030);' + STROKE));
-    s.appendChild(el('rect', { x: 5, y: 11, width: 14, height: 13, rx: 4 }, 'fill: var(--gate, #e0a030);' + STROKE));
-    s.appendChild(el('rect', { x: 2, y: 15, width: 5, height: 4, rx: 2 }, 'fill: var(--gate, #e0a030);' + STROKE));
+    var fill = 'fill: var(--gate, #e0a030);' + STROKE;
+    s.appendChild(el('rect', { x: 1, y: 14, width: 5, height: 6, rx: 2.5 }, fill));
+    s.appendChild(el('rect', { x: 5, y: 10, width: 16, height: 14, rx: 5 }, fill));
+    s.appendChild(el('rect', { x: 5.5, y: 5, width: 3.6, height: 7, rx: 1.8 }, fill));
+    s.appendChild(el('rect', { x: 9.6, y: 2, width: 3.6, height: 10, rx: 1.8 }, fill));
+    s.appendChild(el('rect', { x: 13.7, y: 3, width: 3.6, height: 9, rx: 1.8 }, fill));
+    s.appendChild(el('rect', { x: 17.8, y: 6, width: 3.2, height: 6, rx: 1.6 }, fill));
     return s;
   }
 
