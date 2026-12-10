@@ -1,0 +1,10 @@
+{
+  "name": "2d-office",
+  "kind": "view",
+  "version": "0.1.0",
+  "label": "2D office",
+  "description": "A Herd view: a 2D office where each agent is a character that walks to the desk of its job's stage, to the waiting desk when it needs you, and to the rest area when idle.",
+  "data": {
+    "view": { "entry": "index.html" }
+  }
+}

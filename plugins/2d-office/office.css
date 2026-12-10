@@ -1,0 +1,65 @@
+/* 2D office: the room. Colours only from the kit tokens herd-tiles uses
+   (--ink, --live, --gate, --fence-strong), with fallbacks. The room is at
+   least 960 units wide; fit() in office.js scales it up to the view's width,
+   and the wrapper scrolls when the view is narrower. */
+.office-wrap { position: relative; width: 100%; overflow: auto; }
+.office-room { position: absolute; left: 0; top: 0; transform-origin: 0 0; color: var(--ink, #222); }
+.office-floor, .office-items { position: absolute; left: 0; top: 0; }
+
+/* A flow's band: a faint panel with the flow name on top. */
+.office-band { position: absolute; }
+.office-band::before {
+  content: ''; position: absolute; inset: 0; border-radius: 10px;
+  background: var(--ink, #222); opacity: 0.02;
+}
+.office-band-label {
+  position: absolute; left: 8px; top: 3px; right: 8px;
+  font-size: 13px; font-weight: 600; line-height: 18px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* A zone: the dashed floor shape and its label. */
+.office-zone { position: absolute; }
+.office-zone > svg { position: absolute; left: 0; top: 0; }
+.office-zone-label {
+  position: absolute; left: 8px; top: 2px; right: 8px;
+  font-size: 11px; line-height: 14px; opacity: 1;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.office-zone-desk { position: absolute; right: 10px; top: 6px; }
+
+/* A character or a box: one button in a 56 x 52 cell, moved with transform. */
+.office-item {
+  position: absolute; left: 0; top: 0; width: 56px; height: 52px;
+  margin: 0; padding: 0; border: 0; background: none;
+  color: var(--ink, #222); font: inherit; text-align: center; cursor: pointer;
+  transition: transform 900ms ease-in-out;
+}
+.office-item:focus-visible {
+  outline: 2px solid var(--live, #3a9a5a); outline-offset: 1px; border-radius: 6px;
+}
+.office-item:hover { background: rgba(128, 128, 128, 0.12); border-radius: 6px; }
+.office-item > svg.office-body { position: absolute; left: 4px; top: 0; }
+.office-item > svg.office-body.box { top: 12px; }
+.office-carried { position: absolute; right: -3px; top: 20px; }
+.office-carried svg { width: 20px; height: 18px; }
+.office-bubble { position: absolute; right: -4px; top: -10px; width: 18px; height: 20px; }
+.office-bubble svg { width: 18px; height: 20px; }
+.office-bubble[data-kind="alert"] { right: 8px; top: 0; }
+.office-name {
+  position: absolute; left: -4px; right: -4px; top: 40px;
+  font-size: 9px; line-height: 11px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* The spinner's arc turns about the bubble's centre (12, 11 in its 24 x 26 box). */
+.office-spin {
+  transform-box: view-box; transform-origin: 12px 11px;
+  animation: office-spin 1s linear infinite;
+}
+@keyframes office-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .office-item { transition: none; }
+  .office-spin { animation: none; }
+}

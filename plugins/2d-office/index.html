@@ -1,0 +1,30 @@
+<!doctype html>
+<!--
+  Herd view "2D office": every saved agent is a character that walks to the
+  zone of the stage its job is in. The Herd page shows this file in a sandboxed
+  frame: only its own files and the view kit load, no inline script.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2D office</title>
+  <link rel="stylesheet" href="/api/v1/view-kit/xherd.css">
+  <link rel="stylesheet" href="office.css">
+</head>
+<body>
+  <div class="x">
+    <div class="office-wrap" id="wrap">
+      <div class="office-room" id="room" role="group" aria-label="Office">
+        <div class="office-floor" id="floor"></div>
+        <div class="office-items" id="items"></div>
+      </div>
+    </div>
+  </div>
+  <script src="/api/v1/view-kit/xherd-view.js"></script>
+  <script src="shapes.js"></script>
+  <script src="model.js"></script>
+  <script src="layout.js"></script>
+  <script src="office.js"></script>
+</body>
+</html>
