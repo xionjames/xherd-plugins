@@ -4,7 +4,7 @@
    items: one per non-archived saved agent (kind "character") and one per live
    job nobody carries and whose agent is not archived (kind "box"), each
      {key, kind, zoneKey, index, label, stage, state, bubble, jobId, agentName, hue}
-   key is "a:<agent name>" or "j:<job id>"; index is its place in the zone;
+   key is "a:<agent name>" or "j:<job id>"; index is its place in the zone (place() numbers them in key order; keepSlots() keeps them between snapshots);
    bubble is "alert", "spinner" or null; state and stage are text for aria-label.
    zones: zoneKey -> item keys in place order (stable: sorted by key).
    Zone keys match layout.js: the flow and the stage id joined by U+001F, "desk", "rest". */
@@ -115,5 +115,37 @@
     return { zones: zones, items: items };
   }
 
-  window.OfficeModel = { place: place };
+  // Keep each item's place in its zone from one snapshot to the next, so a
+  // neighbour that comes or goes does not shift the others.
+  // prev: item key -> {zone, index} from the last call ({} the first time).
+  // Sets index on placed.items; returns {slots, counts}: the map for the next
+  // call, and zone key -> the places the zone needs (highest index + 1).
+  function keepSlots(placed, prev) {
+    var used = {};
+    var kept = {};
+    placed.items.forEach(function (it) {
+      var s = prev[it.key];
+      if (!s || s.zone !== it.zoneKey) return;
+      it.index = s.index;
+      kept[it.key] = true;
+      (used[it.zoneKey] || (used[it.zoneKey] = {}))[s.index] = true;
+    });
+    placed.items.forEach(function (it) {
+      if (kept[it.key]) return;
+      var u = used[it.zoneKey] || (used[it.zoneKey] = {});
+      var i = 0;
+      while (u[i]) i++;
+      u[i] = true;
+      it.index = i;
+    });
+    var slots = {};
+    var counts = {};
+    placed.items.forEach(function (it) {
+      slots[it.key] = { zone: it.zoneKey, index: it.index };
+      counts[it.zoneKey] = Math.max(counts[it.zoneKey] || 0, it.index + 1);
+    });
+    return { slots: slots, counts: counts };
+  }
+
+  window.OfficeModel = { place: place, keepSlots: keepSlots };
 })();

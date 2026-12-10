@@ -27,6 +27,7 @@
   var flowsKey = null;   // JSON of the flows the last snapshot carried
   var plan = null;       // that layout
   var nodes = {};        // item key -> its button
+  var slots = {};        // item key -> {zone, index} of the last snapshot
   var scale = 1;
   var lastAt = 0;        // when the last snapshot arrived
 
@@ -75,7 +76,8 @@
     if (!plan) return;
     scale = Math.max(1, wrap.clientWidth / plan.width);
     room.style.transform = 'scale(' + scale + ')';
-    wrap.style.height = Math.ceil(plan.height * scale) + 'px';
+    // The horizontal scrollbar takes its height from the wrapper, not the room: add it so a vertical one does not appear.
+    wrap.style.height = Math.ceil(plan.height * scale) + (wrap.offsetHeight - wrap.clientHeight) + 'px';
   }
 
   // Move a node to x, y; with `still` it jumps instead of walking.
@@ -159,10 +161,9 @@
     lastAt = now;
 
     var placed = M.place(data);
-    var counts = {};
-    Object.keys(placed.zones).forEach(function (k) {
-      counts[k] = placed.zones[k].length;
-    });
+    var kept = M.keepSlots(placed, slots);   // places stay put when a neighbour comes or goes
+    slots = kept.slots;
+    var counts = kept.counts;
     // A zone grows when it holds more places: the floor is redrawn only when
     // the layout's geometry or labels change. A geometry change alone does
     // not stop the characters walking; a new flow list does.
