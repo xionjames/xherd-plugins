@@ -27,9 +27,6 @@
     var saved = (data && data.savedAgents) || [];
     var flows = (data && data.flows) || [];
 
-    var byId = {};
-    jobs.forEach(function (j) { byId[j.id] = j; });
-
     // Stages a job can stand at: first flow of each name only, as layout.js.
     var stageKeys = {};
     var seen = {};
@@ -63,9 +60,8 @@
     saved.forEach(function (a) {
       if (a.archived) return;
       var lead = null;
-      (a.jobs || []).forEach(function (id) {
-        var j = byId[id];
-        if (j && live(j) && (!lead || (j.lastActivity || 0) > (lead.lastActivity || 0))) lead = j;
+      jobs.forEach(function (j) {
+        if (j.agent === a.name && live(j) && (!lead || (j.lastActivity || 0) > (lead.lastActivity || 0))) lead = j;
       });
       var item = {
         key: 'a:' + a.name,
