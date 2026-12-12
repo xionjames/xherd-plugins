@@ -5,10 +5,10 @@
    jobs, sorted by id, so it moves from job to job. When one of them needs you,
    it takes the one at phase % n of its needs-you jobs instead and stays on them.
    containers: one {zoneKey, jobId, label} per live job whose agent is not
-     archived (a job with no agent too), sorted by label then id.
+     archived (a job with no agent too) and whose zone is not errors, sorted by label then id.
    items: one character per non-archived saved agent, each
      {key, zoneKey, index, label, stage, state, bubble, jobId, jobName, agentName, hue}
-   and one {key, zoneKey, index, jobId, jobName, state, bubble, empty: true} per job container with no ghost on it.
+   and one {key, zoneKey, index, jobId, jobName, state, bubble, empty: true} per live job with no ghost on it (its container, or the errors zone).
    key is "a:<agent name>", or "j:<job id>" for an empty container; index is its place in the zone (place() numbers them in key order; keepSlots() keeps them between snapshots).
    bubble is "alert", "spinner", "paused", "error" or null; stage and state are text for the tooltip and aria-label.
    zones: zoneKey -> item keys in place order (stable: sorted by key).
@@ -55,7 +55,7 @@
     jobs.forEach(function (j) {
       if (!live(j) || (j.agent && archived[j.agent])) return;
       jobById[j.id] = j;
-      containers.push({ zoneKey: j.id, jobId: j.id, label: j.name || j.id });
+      if (zoneOf(j) !== 'errors') containers.push({ zoneKey: j.id, jobId: j.id, label: j.name || j.id });
     });
     containers.sort(function (a, b) {
       if (a.label !== b.label) return a.label < b.label ? -1 : 1;
@@ -98,14 +98,14 @@
     // A job container with no ghost on it shows the job's state in its place.
     var ghosted = {};
     items.forEach(function (it) { if (it.jobId) ghosted[it.jobId] = true; });
-    containers.forEach(function (c) {
-      if (ghosted[c.jobId]) return;
-      var job = jobById[c.jobId];
+    Object.keys(jobById).forEach(function (id) {
+      if (ghosted[id]) return;
+      var job = jobById[id];
       items.push({
-        key: 'j:' + c.jobId,
-        zoneKey: c.zoneKey,
-        jobId: c.jobId,
-        jobName: c.label,
+        key: 'j:' + id,
+        zoneKey: zoneOf(job),
+        jobId: id,
+        jobName: job.name || id,
         state: stateOf(job),
         bubble: job.needsYou ? 'alert' : null,
         empty: true
