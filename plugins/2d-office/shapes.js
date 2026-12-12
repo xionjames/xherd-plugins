@@ -91,12 +91,25 @@
     return s;
   }
 
+  // The same speech bubble with an icon inside, in --gate: two bars when the job
+  // is paused ('paused'), a warning triangle when it is stuck or failed ('error').
+  function bubbleIcon(kind) {
+    var s = svg(24, 26);
+    s.appendChild(el('path', { d: 'M4 3 H20 Q22 3 22 5 V16 Q22 18 20 18 H15 L12 23 L9 18 H4 Q2 18 2 16 V5 Q2 3 4 3 Z' },
+      'fill: var(--paper, #f4e3cf);' + STROKE));
+    var line = 'fill: none; stroke: var(--gate, #e0a030); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;';
+    var d = kind === 'paused' ? 'M9.5 7 V14 M14.5 7 V14' : 'M12 5.5 L18 15.5 H6 Z M12 9 V11.5 M12 13.5 V13.6';
+    s.appendChild(el('path', { d: d }, line));
+    return s;
+  }
+
   window.OfficeShapes = {
     character: character,
     box: box,
     desk: desk,
     zone: zone,
     handRaised: handRaised,
-    bubbleSpinner: bubbleSpinner
+    bubbleSpinner: bubbleSpinner,
+    bubbleIcon: bubbleIcon
   };
 })();
