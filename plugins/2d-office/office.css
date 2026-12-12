@@ -6,18 +6,6 @@
 .office-room { position: absolute; left: 0; top: 0; transform-origin: 0 0; color: var(--ink, #222); }
 .office-floor, .office-items { position: absolute; left: 0; top: 0; }
 
-/* A flow's band: a faint panel with the flow name on top. */
-.office-band { position: absolute; }
-.office-band::before {
-  content: ''; position: absolute; inset: 0; border-radius: 10px;
-  background: var(--ink, #222); opacity: 0.02;
-}
-.office-band-label {
-  position: absolute; left: 8px; top: 3px; right: 8px;
-  font-size: 13px; font-weight: 600; line-height: 18px;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-
 /* A zone: the dashed floor shape and its label. */
 .office-zone { position: absolute; }
 .office-zone > svg { position: absolute; left: 0; top: 0; }
@@ -26,7 +14,6 @@
   font-size: 11px; line-height: 14px; opacity: 1;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.office-zone-desk { position: absolute; right: 10px; top: 6px; }
 
 /* A character: one button in a 56 x 44 cell, moved with transform. */
 .office-item {
@@ -40,8 +27,7 @@
 }
 .office-item:hover { background: rgba(128, 128, 128, 0.12); border-radius: 6px; }
 .office-item > svg.office-body { position: absolute; left: 4px; top: 0; }
-.office-carried { position: absolute; right: 4px; top: 16px; }
-.office-carried svg { width: 20px; height: 18px; }
+/* The bubble: a spinner or an icon above the ghost; the raised hand sits closer. */
 .office-bubble { position: absolute; right: -4px; top: -10px; width: 18px; height: 20px; }
 .office-bubble svg { width: 18px; height: 20px; }
 .office-bubble[data-kind="alert"] { right: 8px; top: 0; }
@@ -50,18 +36,6 @@
   font-size: 8px; line-height: 10px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-
-/* The jobs panel: a wrapping row, one small button per job. */
-.office-panel { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 6px 0; }
-.office-job {
-  display: flex; align-items: center; gap: 4px; max-width: 100%;
-  margin: 0; padding: 2px 4px; border: 0; border-radius: 6px; background: none;
-  color: var(--ink, #222); font: inherit; font-size: 11px; line-height: 18px; cursor: pointer;
-}
-.office-job svg { flex: none; width: 20px; height: 18px; }
-.office-job span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.office-job:hover { background: rgba(128, 128, 128, 0.12); }
-.office-job:focus-visible { outline: 2px solid var(--live, #3a9a5a); outline-offset: 1px; }
 
 /* The spinner's arc turns about the bubble's centre (12, 11 in its 24 x 26 box). */
 .office-spin {
