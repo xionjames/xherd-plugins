@@ -1,15 +1,8 @@
 // 2D office: the DOM side. Draws the room from layout.js, puts the items
 // that model.js places, and moves them with a CSS transform. A snapshot that
-// changes an item's zone makes the item walk; the first snapshot, a change of
-// flows, and the first snapshot after a gap of 10 s (taken for a reconnect)
-// place without walking. Every 7 s an agent with several live jobs walks to
-// the next one.
-//
-// Known limit: the kit posts `ready` once and gives the view no reconnect
-// signal, so the 10 s gap is only a stand-in. A reconnect shorter than 10 s
-// makes the items walk to their places, and a quiet Herd page that sends
-// nothing for 10 s is also taken for a reconnect. Replace the gap when the kit
-// reports a reconnect.
+// changes an item's zone makes the item walk; the first snapshot and a change
+// of flows place without walking. Every 7 s an agent with several live jobs
+// walks to the next one.
 //
 // Names, labels and stages come from the Herd page: textContent only.
 (function () {
@@ -23,7 +16,6 @@
   var L = window.OfficeLayout;
   var M = window.OfficeModel;
 
-  var RECONNECT_GAP_MS = 10000;  // no snapshot this long: the next one places without walking
   var geoKey = null;     // JSON of the layout the floor was drawn for
   var flowsKey = null;   // JSON of the flows the last snapshot carried
   var plan = null;       // that layout
@@ -135,13 +127,12 @@
     }
   }
 
-  // A new snapshot from the Herd page.
+  // A new snapshot from the Herd page. It walks; render() places without
+  // walking on the first snapshot and on a new flow list.
   function draw(data) {
-    var now = Date.now();
-    var still = now - lastAt > RECONNECT_GAP_MS;   // after a reconnect: no walk
-    lastAt = now;
+    lastAt = Date.now();
     last = data;
-    render(data, still);
+    render(data, false);
   }
 
   // Move each multi-job agent on to its next job. Not a snapshot: lastAt stays.
