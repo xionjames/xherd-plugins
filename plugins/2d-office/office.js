@@ -92,6 +92,11 @@
     var n = el('button', 'office-item');
     n.type = 'button';
     n.addEventListener('click', function () { click(n); });
+    if (it.empty) {   // a job container with no ghost: its state, no character
+      n.classList.add('office-job');
+      n.appendChild(el('span', 'office-state'));
+      return n;
+    }
     var body = S.character();
     body.setAttribute('class', 'office-body');
     n.appendChild(body);
@@ -102,6 +107,13 @@
   // What can change between snapshots: text, colour, bubble.
   function update(n, it) {
     n._item = it;
+    if (it.empty) {
+      n.setAttribute('aria-label', it.jobName + ': ' + it.state);
+      n.title = 'job: ' + it.jobName + '\njob state: ' + it.state;
+      n.querySelector('.office-state').textContent = it.state;
+      setBubble(n, it.bubble);
+      return;
+    }
     var text = it.label + ': ' + it.stage + ', ' + it.state;
     n.setAttribute('aria-label', text);
     n.title = 'agent: ' + it.label + '\njob: ' + it.jobName +
@@ -112,14 +124,19 @@
     } else {
       n.style.removeProperty('--agent-hue');
     }
+    setBubble(n, it.bubble);
+  }
+
+  // The bubble above a button: the raised hand, a spinner or an icon.
+  function setBubble(n, kind) {
     var bubble = n.querySelector('.office-bubble');
-    if (it.bubble) {
-      if (!bubble || bubble.dataset.kind !== it.bubble) {
+    if (kind) {
+      if (!bubble || bubble.dataset.kind !== kind) {
         if (bubble) bubble.remove();
         bubble = el('span', 'office-bubble');
-        bubble.dataset.kind = it.bubble;
-        bubble.appendChild(it.bubble === 'alert' ? S.handRaised()
-          : it.bubble === 'spinner' ? S.bubbleSpinner() : S.bubbleIcon(it.bubble));
+        bubble.dataset.kind = kind;
+        bubble.appendChild(kind === 'alert' ? S.handRaised()
+          : kind === 'spinner' ? S.bubbleSpinner() : S.bubbleIcon(kind));
         n.appendChild(bubble);
       }
     } else if (bubble) {

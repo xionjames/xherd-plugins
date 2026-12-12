@@ -8,7 +8,8 @@
      archived (a job with no agent too), sorted by label then id.
    items: one character per non-archived saved agent, each
      {key, zoneKey, index, label, stage, state, bubble, jobId, jobName, agentName, hue}
-   key is "a:<agent name>"; index is its place in the zone (place() numbers them in key order; keepSlots() keeps them between snapshots).
+   and one {key, zoneKey, index, jobId, jobName, state, bubble, empty: true} per job container with no ghost on it.
+   key is "a:<agent name>", or "j:<job id>" for an empty container; index is its place in the zone (place() numbers them in key order; keepSlots() keeps them between snapshots).
    bubble is "alert", "spinner", "paused", "error" or null; stage and state are text for the tooltip and aria-label.
    zones: zoneKey -> item keys in place order (stable: sorted by key).
    Zone keys: a job's id for its container, "errors" for a job that is neither running nor needs you, "rest" for an idle or watching agent. */
@@ -36,6 +37,10 @@
     return job.status === 'paused' ? 'paused' : 'error';
   }
 
+  function stateOf(job) {
+    return job.needsYou ? 'needs you' : (job.status || 'unknown');
+  }
+
   function place(data, phase) {
     var jobs = (data && data.agents) || [];
     var saved = (data && data.savedAgents) || [];
@@ -45,8 +50,10 @@
     saved.forEach(function (a) { if (a.archived) archived[a.name] = true; });
 
     var containers = [];
+    var jobById = {};
     jobs.forEach(function (j) {
       if (!live(j) || (j.agent && archived[j.agent])) return;
+      jobById[j.id] = j;
       containers.push({ zoneKey: j.id, jobId: j.id, label: j.name || j.id });
     });
     containers.sort(function (a, b) {
@@ -73,7 +80,7 @@
         var job = pool[phase % pool.length];
         item.zoneKey = zoneOf(job);
         item.stage = job.stageName || job.stage || '';
-        item.state = job.needsYou ? 'needs you' : (job.status || 'unknown');
+        item.state = stateOf(job);
         item.bubble = bubbleOf(job);
         item.jobId = job.id;
         item.jobName = job.name || job.id;
@@ -85,6 +92,23 @@
         item.jobName = 'none';
       }
       items.push(item);
+    });
+
+    // A job container with no ghost on it shows the job's state in its place.
+    var ghosted = {};
+    items.forEach(function (it) { ghosted[it.zoneKey] = true; });
+    containers.forEach(function (c) {
+      if (ghosted[c.zoneKey]) return;
+      var job = jobById[c.jobId];
+      items.push({
+        key: 'j:' + c.jobId,
+        zoneKey: c.zoneKey,
+        jobId: c.jobId,
+        jobName: c.label,
+        state: stateOf(job),
+        bubble: job.needsYou ? 'alert' : null,
+        empty: true
+      });
     });
 
     items.sort(function (a, b) { return a.key < b.key ? -1 : a.key > b.key ? 1 : 0; });
