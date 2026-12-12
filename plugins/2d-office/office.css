@@ -41,7 +41,7 @@
 .office-item:hover { background: rgba(128, 128, 128, 0.12); border-radius: 6px; }
 .office-item > svg.office-body { position: absolute; left: 4px; top: 0; }
 .office-item > svg.office-body.box { top: 12px; }
-.office-carried { position: absolute; right: -3px; top: 20px; }
+.office-carried { position: absolute; right: 4px; top: 16px; }
 .office-carried svg { width: 20px; height: 18px; }
 .office-bubble { position: absolute; right: -4px; top: -10px; width: 18px; height: 20px; }
 .office-bubble svg { width: 18px; height: 20px; }
