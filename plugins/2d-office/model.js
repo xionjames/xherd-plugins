@@ -2,7 +2,8 @@
    place(data, phase) -> {containers, zones, items}, from a protocol v1 snapshot
    ({agents: jobs, savedAgents, flows}). phase is a counter the view increments;
    an agent with several live jobs takes the one at index phase % n of its live
-   jobs, sorted by id, so it moves from job to job.
+   jobs, sorted by id, so it moves from job to job. When one of them needs you,
+   it takes the one at phase % n of its needs-you jobs instead and stays on them.
    containers: one {zoneKey, jobId, label} per live job whose agent is not
      archived (a job with no agent too), sorted by label then id.
    items: one character per non-archived saved agent, each
@@ -67,7 +68,9 @@
         hue: agentHue(a.name)
       };
       if (mine.length) {
-        var job = mine[phase % mine.length];
+        var needs = mine.filter(function (j) { return j.needsYou; });
+        var pool = needs.length ? needs : mine;
+        var job = pool[phase % pool.length];
         item.zoneKey = zoneOf(job);
         item.stage = job.stageName || job.stage || '';
         item.state = job.needsYou ? 'needs you' : (job.status || 'unknown');
