@@ -85,7 +85,7 @@ done
 
 # --- shapes ------------------------------------------------------------------
 
-for shape in character box desk zone handRaised bubbleSpinner; do
+for shape in character box desk zone handRaised bubbleSpinner bubbleIcon; do
   grep -qE "^[[:space:]]*$shape:" "$here/shapes.js" || fail "shapes.js: $shape is not exported"
   ok
 done
