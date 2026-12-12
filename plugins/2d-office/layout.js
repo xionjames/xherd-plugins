@@ -12,11 +12,11 @@
   var PAD = 12;        // room margin
   var GAP = 8;         // between zones and bands
   var HEAD_H = 24;     // a band's flow label
-  var ZONE_H = 154;    // the least a zone is: two rows of places (LABEL_H + GAP + 2 * SLOT_H + GAP)
+  var ZONE_H = 130;    // the least a zone is: two rows of places (LABEL_H + GAP + 2 * SLOT_H + GAP)
   var MAX_COLS = 6;
   var LABEL_H = 18;    // a zone's own label, at its top
-  var SLOT_W = 64;
-  var SLOT_H = 60;
+  var SLOT_W = 60;
+  var SLOT_H = 48;
   var DESK_RESERVE = 64; // the desk image's 58 units at the strip's right, and a gap
 
   function cols(w, reserve) {
