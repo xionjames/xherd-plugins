@@ -1,6 +1,8 @@
 /* 2D office: who stands where. Pure function, no DOM.
-   place(data) -> {zones, items}, from a protocol v1 snapshot
+   place(data) -> {zones, items, jobs}, from a protocol v1 snapshot
    ({agents: jobs, savedAgents, flows}).
+   jobs: {jobId, label, hue} per live job whose agent is not archived, carried
+   or not, in the snapshot's order.
    items: one per non-archived saved agent (kind "character") and one per live
    job nobody carries and whose agent is not archived (kind "box"), each
      {key, kind, zoneKey, index, label, stage, state, bubble, jobId, agentName, hue}
@@ -88,8 +90,11 @@
       items.push(item);
     });
 
+    var legend = [];
     jobs.forEach(function (j) {
-      if (!live(j) || carried[j.id] || (j.agent && archived[j.agent])) return;
+      if (!live(j) || (j.agent && archived[j.agent])) return;
+      legend.push({ jobId: j.id, label: j.name || j.id, hue: j.hue });
+      if (carried[j.id]) return;
       items.push({
         key: 'j:' + j.id,
         kind: 'box',
@@ -112,7 +117,7 @@
       list.push(it.key);
     });
 
-    return { zones: zones, items: items };
+    return { zones: zones, items: items, jobs: legend };
   }
 
   // Keep each item's place in its zone from one snapshot to the next, so a

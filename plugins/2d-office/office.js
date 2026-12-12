@@ -18,6 +18,7 @@
   var room = document.getElementById('room');
   var floor = document.getElementById('floor');
   var layer = document.getElementById('items');
+  var panel = document.getElementById('panel');
   var S = window.OfficeShapes;
   var L = window.OfficeLayout;
   var M = window.OfficeModel;
@@ -30,6 +31,7 @@
   var slots = {};        // item key -> {zone, index} of the last snapshot
   var scale = 1;
   var lastAt = 0;        // when the last snapshot arrived
+  var panelKey = null;   // JSON of the jobs the panel was drawn for
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -154,6 +156,24 @@
     }
   }
 
+  // The legend under the room: each job's box colour and name. Rebuilt only
+  // when the list changes, so focus stays put between snapshots.
+  function drawPanel(jobs) {
+    var json = JSON.stringify(jobs);
+    if (json === panelKey) return;
+    panelKey = json;
+    panel.replaceChildren();
+    jobs.forEach(function (j) {
+      var b = el('button', 'office-job');
+      b.type = 'button';
+      if (j.hue) b.style.setProperty('--job-hue', j.hue);
+      b.addEventListener('click', function () { xherdView.open(j.jobId); });
+      b.appendChild(S.box());
+      b.appendChild(el('span', '', j.label));
+      panel.appendChild(b);
+    });
+  }
+
   function draw(data) {
     var flows = (data && data.flows) || [];
     var now = Date.now();
@@ -199,6 +219,7 @@
       delete nodes[k];
     });
     keyOrder(placed.zones);
+    drawPanel(placed.jobs);
   }
 
   // Keyboard order: the desk, the bands' zones in flow order, then the rest.
