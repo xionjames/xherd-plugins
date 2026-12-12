@@ -10,7 +10,10 @@
   function el(name, attrs, style) {
     var n = document.createElementNS(NS, name);
     for (var k in attrs) n.setAttribute(k, attrs[k]);
-    if (style) n.setAttribute('style', style);
+    if (style) style.split(';').forEach(function (decl) {
+      var i = decl.indexOf(':');
+      if (i > 0) n.style.setProperty(decl.slice(0, i).trim(), decl.slice(i + 1).trim());
+    });
     return n;
   }
 

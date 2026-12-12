@@ -97,9 +97,9 @@
 
     // A job container with no ghost on it shows the job's state in its place.
     var ghosted = {};
-    items.forEach(function (it) { ghosted[it.zoneKey] = true; });
+    items.forEach(function (it) { if (it.jobId) ghosted[it.jobId] = true; });
     containers.forEach(function (c) {
-      if (ghosted[c.zoneKey]) return;
+      if (ghosted[c.jobId]) return;
       var job = jobById[c.jobId];
       items.push({
         key: 'j:' + c.jobId,
