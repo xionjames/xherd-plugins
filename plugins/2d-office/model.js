@@ -10,7 +10,7 @@
    key is "a:<agent name>"; index is its place in the zone (place() numbers them in key order; keepSlots() keeps them between snapshots).
    bubble is "alert", "spinner", "paused", "error" or null; stage and state are text for the tooltip and aria-label.
    zones: zoneKey -> item keys in place order (stable: sorted by key).
-   Zone keys: a job's id for its container, "errors" for a job that is neither running nor needs you, "rest" for an idle agent. */
+   Zone keys: a job's id for its container, "errors" for a job that is neither running nor needs you, "rest" for an idle or watching agent. */
 (function () {
   'use strict';
 
@@ -56,7 +56,9 @@
     var items = [];
     saved.forEach(function (a) {
       if (a.archived) return;
-      var mine = jobs.filter(function (j) { return j.agent === a.name && live(j); });
+      var mine = jobs.filter(function (j) {
+        return j.agent === a.name && live(j) && j.status !== 'watching';
+      });
       mine.sort(function (x, y) { return x.id < y.id ? -1 : x.id > y.id ? 1 : 0; });
       var item = {
         key: 'a:' + a.name,
