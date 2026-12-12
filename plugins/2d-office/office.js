@@ -203,21 +203,26 @@
     placed.items.forEach(function (it) {
       live[it.key] = true;
       var n = nodes[it.key];
-      var fresh = !n;
-      if (fresh) {
+      if (!n) {
         n = nodes[it.key] = makeNode(it);
         layer.appendChild(n);
       }
       update(n, it);
-      var p = L.slot(plan.zones[it.zoneKey], it.index);
-      put(n, p.x, p.y, still || fresh);
     });
     Object.keys(nodes).forEach(function (k) {
       if (live[k]) return;
       nodes[k].remove();
       delete nodes[k];
     });
+    // Reorder before moving: reinserting a button cancels its walk. The flush
+    // makes a reinserted button start the walk from its old place.
     keyOrder(placed.zones);
+    void layer.offsetWidth;
+    placed.items.forEach(function (it) {
+      var n = nodes[it.key];
+      var p = L.slot(plan.zones[it.zoneKey], it.index);
+      put(n, p.x, p.y, still || !n.dataset.at);   // a new button has no place yet
+    });
     drawPanel(placed.jobs);
   }
 
@@ -229,6 +234,7 @@
       if (k !== 'desk' && k !== 'rest') order.push(k);
     });
     order.push('rest');
+    var focused = document.activeElement;   // reinserting a button blurs it
     var prev = null;
     order.forEach(function (k) {
       (zones[k] || []).forEach(function (key) {
@@ -238,6 +244,9 @@
         prev = n;
       });
     });
+    if (focused && focused !== document.activeElement && layer.contains(focused)) {
+      focused.focus({preventScroll: true});
+    }
   }
 
   if (typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(wrap);
