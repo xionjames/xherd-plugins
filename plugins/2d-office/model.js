@@ -12,7 +12,7 @@
    key is "a:<agent name>", or "j:<job id>" for an empty container; index is its place in the zone (place() numbers them in key order; keepSlots() keeps them between snapshots).
    bubble is "alert", "spinner", "paused", "error" or null; stage and state are text for the tooltip and aria-label.
    zones: zoneKey -> item keys in place order (stable: sorted by key).
-   Zone keys: a job's id for its container, "errors" for a job that is neither running nor needs you, "rest" for an idle or watching agent. */
+   Zone keys: a job's id for its container, "errors" for a job that is error, blocked or paused, "rest" for an agent with no live job. */
 (function () {
   'use strict';
 
@@ -28,13 +28,14 @@
   }
 
   function zoneOf(job) {
-    return job.needsYou || job.status === 'running' ? job.id : 'errors';
+    return job.status === 'error' || job.status === 'blocked' || job.status === 'paused' ? 'errors' : job.id;
   }
 
   function bubbleOf(job) {
     if (job.needsYou) return 'alert';
     if (job.status === 'running') return 'spinner';
-    return job.status === 'paused' ? 'paused' : 'error';
+    if (job.status === 'paused') return 'paused';
+    return job.status === 'error' || job.status === 'blocked' ? 'error' : null;
   }
 
   function stateOf(job) {
