@@ -3,10 +3,10 @@
    ({agents: jobs, savedAgents, flows}).
    jobs: {jobId, label, hue} per live job whose agent is not archived, carried
    or not, in the snapshot's order.
-   items: one per non-archived saved agent (kind "character") and one per live
-   job nobody carries and whose agent is not archived (kind "box"), each
-     {key, kind, zoneKey, index, label, stage, state, bubble, jobId, agentName, hue}
-   key is "a:<agent name>" or "j:<job id>"; index is its place in the zone (place() numbers them in key order; keepSlots() keeps them between snapshots);
+   items: one character per non-archived saved agent, each
+     {key, zoneKey, index, label, stage, state, bubble, jobId, jobHue, agentName, hue}
+   A job no character carries is only in jobs.
+   key is "a:<agent name>"; index is its place in the zone (place() numbers them in key order; keepSlots() keeps them between snapshots);
    bubble is "alert", "spinner" or null; state and stage are text for aria-label.
    zones: zoneKey -> item keys in place order (stable: sorted by key).
    Zone keys match layout.js: the flow and the stage id joined by U+001F, "desk", "rest". */
@@ -55,7 +55,6 @@
     }
 
     var items = [];
-    var carried = {};
     var archived = {};
     saved.forEach(function (a) { if (a.archived) archived[a.name] = true; });
 
@@ -67,13 +66,11 @@
       });
       var item = {
         key: 'a:' + a.name,
-        kind: 'character',
         label: a.label || a.name,
         agentName: a.name,
         hue: agentHue(a.name)
       };
       if (lead) {
-        carried[lead.id] = true;
         item.zoneKey = zoneOf(lead);
         // At rest, the label says where the character stands, not the job's stage.
         item.stage = item.zoneKey === 'rest' ? 'Resting area' : (lead.stageName || lead.stage || '');
@@ -94,18 +91,6 @@
     jobs.forEach(function (j) {
       if (!live(j) || (j.agent && archived[j.agent])) return;
       legend.push({ jobId: j.id, label: j.name || j.id, hue: j.hue });
-      if (carried[j.id]) return;
-      items.push({
-        key: 'j:' + j.id,
-        kind: 'box',
-        zoneKey: zoneOf(j),
-        label: j.name || j.id,
-        stage: j.stageName || j.stage || '',
-        state: stateOf(j),
-        bubble: j.needsYou ? null : bubbleOf(j),
-        jobId: j.id,
-        hue: j.hue
-      });
     });
 
     items.sort(function (a, b) { return a.key < b.key ? -1 : a.key > b.key ? 1 : 0; });

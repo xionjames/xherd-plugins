@@ -107,8 +107,8 @@
     var n = el('button', 'office-item');
     n.type = 'button';
     n.addEventListener('click', function () { click(n); });
-    var body = it.kind === 'character' ? S.character() : S.box();
-    body.setAttribute('class', 'office-body' + (it.kind === 'box' ? ' box' : ''));
+    var body = S.character();
+    body.setAttribute('class', 'office-body');
     n.appendChild(body);
     n.appendChild(el('span', 'office-name'));
     return n;
@@ -126,15 +126,14 @@
     } else {
       n.style.removeProperty('--agent-hue');
     }
-    // A box (and the box a character carries) takes the job's hue, not the agent's.
-    var boxHue = it.kind === 'character' ? it.jobHue : it.hue;
-    if (boxHue) {
-      n.style.setProperty('--job-hue', boxHue);
+    // The box a character carries takes the job's hue, not the agent's.
+    if (it.jobHue) {
+      n.style.setProperty('--job-hue', it.jobHue);
     } else {
       n.style.removeProperty('--job-hue');
     }
     var carried = n.querySelector('.office-carried');
-    var wantBox = it.kind === 'character' && !!it.jobId;
+    var wantBox = !!it.jobId;
     if (wantBox && !carried) {
       carried = el('span', 'office-carried');
       carried.appendChild(S.box());
