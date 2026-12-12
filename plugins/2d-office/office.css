@@ -27,10 +27,10 @@
 }
 .office-item:hover { background: rgba(128, 128, 128, 0.12); border-radius: 6px; }
 .office-item > svg.office-body { position: absolute; left: 4px; top: 0; }
-/* The bubble: a spinner or an icon above the ghost; the raised hand sits closer. */
+/* The bubble: a spinner or an icon above the ghost; the raised hand and the error and paused icons sit closer. */
 .office-bubble { position: absolute; right: -4px; top: -10px; width: 18px; height: 20px; }
 .office-bubble svg { width: 18px; height: 20px; }
-.office-bubble[data-kind="alert"] { right: 8px; top: 0; }
+.office-bubble[data-kind="alert"], .office-bubble[data-kind="error"], .office-bubble[data-kind="paused"] { right: 8px; top: 0; }
 .office-name {
   position: absolute; left: -4px; right: -4px; top: 33px;
   font-size: 8px; line-height: 10px;
