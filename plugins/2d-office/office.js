@@ -18,7 +18,6 @@
   var room = document.getElementById('room');
   var floor = document.getElementById('floor');
   var layer = document.getElementById('items');
-  var panel = document.getElementById('panel');
   var S = window.OfficeShapes;
   var L = window.OfficeLayout;
   var M = window.OfficeModel;
@@ -31,7 +30,7 @@
   var slots = {};        // item key -> {zone, index} of the last snapshot
   var scale = 1;
   var lastAt = 0;        // when the last snapshot arrived
-  var panelKey = null;   // JSON of the jobs the panel was drawn for
+  var phase = 0;         // which of its jobs a multi-job agent is at
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -50,23 +49,14 @@
     return d;
   }
 
-  // The floor: a band per flow, a zone per stage, the desk and the rest area.
+  // The floor: a zone per job, then the errors place and the rest area.
   function drawFloor() {
     floor.replaceChildren();
-    plan.bands.forEach(function (b) {
-      var d = box(floor, 'office-band', b.x, b.y, b.w, b.h);
-      d.appendChild(el('div', 'office-band-label', b.label));
-    });
     Object.keys(plan.zones).forEach(function (k) {
       var z = plan.zones[k];
       var d = box(floor, 'office-zone', z.x, z.y, z.w, z.h);
       d.appendChild(S.zone(z.w, z.h));
       d.appendChild(el('div', 'office-zone-label', z.label));
-      if (k === 'desk') {
-        var dk = el('div', 'office-zone-desk');
-        dk.appendChild(S.desk());
-        d.appendChild(dk);
-      }
     });
     room.style.width = plan.width + 'px';
     room.style.height = plan.height + 'px';
@@ -114,32 +104,17 @@
     return n;
   }
 
-  // What can change between snapshots: text, colour, bubble, carried box.
+  // What can change between snapshots: text, colour, bubble.
   function update(n, it) {
     n._item = it;
     var text = it.label + ': ' + it.stage + ', ' + it.state;
     n.setAttribute('aria-label', text);
-    n.title = text;
+    n.title = it.label + ': ' + it.stage;
     n.querySelector('.office-name').textContent = it.label;
     if (it.hue) {
       n.style.setProperty('--agent-hue', it.hue);
     } else {
       n.style.removeProperty('--agent-hue');
-    }
-    // The box a character carries takes the job's hue, not the agent's.
-    if (it.jobHue) {
-      n.style.setProperty('--job-hue', it.jobHue);
-    } else {
-      n.style.removeProperty('--job-hue');
-    }
-    var carried = n.querySelector('.office-carried');
-    var wantBox = !!it.jobId;
-    if (wantBox && !carried) {
-      carried = el('span', 'office-carried');
-      carried.appendChild(S.box());
-      n.appendChild(carried);
-    } else if (!wantBox && carried) {
-      carried.remove();
     }
     var bubble = n.querySelector('.office-bubble');
     if (it.bubble) {
@@ -147,30 +122,13 @@
         if (bubble) bubble.remove();
         bubble = el('span', 'office-bubble');
         bubble.dataset.kind = it.bubble;
-        bubble.appendChild(it.bubble === 'alert' ? S.handRaised() : S.bubbleSpinner());
+        bubble.appendChild(it.bubble === 'alert' ? S.handRaised()
+          : it.bubble === 'spinner' ? S.bubbleSpinner() : S.bubbleIcon(it.bubble));
         n.appendChild(bubble);
       }
     } else if (bubble) {
       bubble.remove();
     }
-  }
-
-  // The legend under the room: each job's box colour and name. Rebuilt only
-  // when the list changes, so focus stays put between snapshots.
-  function drawPanel(jobs) {
-    var json = JSON.stringify(jobs);
-    if (json === panelKey) return;
-    panelKey = json;
-    panel.replaceChildren();
-    jobs.forEach(function (j) {
-      var b = el('button', 'office-job');
-      b.type = 'button';
-      if (j.hue) b.style.setProperty('--job-hue', j.hue);
-      b.addEventListener('click', function () { xherdView.open(j.jobId); });
-      b.appendChild(S.box());
-      b.appendChild(el('span', '', j.label));
-      panel.appendChild(b);
-    });
   }
 
   function draw(data) {
@@ -179,7 +137,7 @@
     var still = now - lastAt > RECONNECT_GAP_MS;   // after a reconnect: no walk
     lastAt = now;
 
-    var placed = M.place(data);
+    var placed = M.place(data, phase);
     var kept = M.keepSlots(placed, slots);   // places stay put when a neighbour comes or goes
     slots = kept.slots;
     var counts = kept.counts;
@@ -191,7 +149,7 @@
       flowsKey = flowsJson;
       still = true;   // the first snapshot, or a new flow list: no walk
     }
-    var next = L.layout(flows, counts);
+    var next = L.layout(placed.containers, counts);
     var geo = JSON.stringify(next);
     if (geo !== geoKey) {
       geoKey = geo;
@@ -216,24 +174,19 @@
     });
     // Reorder before moving: reinserting a button cancels its walk. The flush
     // makes a reinserted button start the walk from its old place.
-    keyOrder(placed.zones);
+    keyOrder(placed.zones, placed.containers);
     void layer.offsetWidth;
     placed.items.forEach(function (it) {
       var n = nodes[it.key];
       var p = L.slot(plan.zones[it.zoneKey], it.index);
       put(n, p.x, p.y, still || !n.dataset.at);   // a new button has no place yet
     });
-    drawPanel(placed.jobs);
   }
 
-  // Keyboard order: the desk, the bands' zones in flow order, then the rest.
+  // Keyboard order: the job containers as listed, then the errors place, then the rest.
   // Only out-of-place buttons move, so most of them keep their place in the DOM.
-  function keyOrder(zones) {
-    var order = ['desk'];
-    Object.keys(plan.zones).forEach(function (k) {
-      if (k !== 'desk' && k !== 'rest') order.push(k);
-    });
-    order.push('rest');
+  function keyOrder(zones, containers) {
+    var order = containers.map(function (c) { return c.zoneKey; }).concat('errors', 'rest');
     var focused = document.activeElement;   // reinserting a button blurs it
     var prev = null;
     order.forEach(function (k) {
