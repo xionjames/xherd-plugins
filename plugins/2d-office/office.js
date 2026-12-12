@@ -2,7 +2,8 @@
 // that model.js places, and moves them with a CSS transform. A snapshot that
 // changes an item's zone makes the item walk; the first snapshot, a change of
 // flows, and the first snapshot after a gap of 10 s (taken for a reconnect)
-// place without walking.
+// place without walking. Every 7 s an agent with several live jobs walks to
+// the next one.
 //
 // Known limit: the kit posts `ready` once and gives the view no reconnect
 // signal, so the 10 s gap is only a stand-in. A reconnect shorter than 10 s
@@ -31,6 +32,8 @@
   var scale = 1;
   var lastAt = 0;        // when the last snapshot arrived
   var phase = 0;         // which of its jobs a multi-job agent is at
+  var CYCLE_MS = 7000;   // how long it stays at one job
+  var last;              // the last snapshot, redrawn at each new phase
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -131,12 +134,24 @@
     }
   }
 
+  // A new snapshot from the Herd page.
   function draw(data) {
-    var flows = (data && data.flows) || [];
     var now = Date.now();
     var still = now - lastAt > RECONNECT_GAP_MS;   // after a reconnect: no walk
     lastAt = now;
+    last = data;
+    render(data, still);
+  }
 
+  // Move each multi-job agent on to its next job. Not a snapshot: lastAt stays.
+  function cycle() {
+    if (!lastAt) return;   // nothing to draw yet
+    phase += 1;
+    render(last, false);
+  }
+
+  function render(data, still) {
+    var flows = (data && data.flows) || [];
     var placed = M.place(data, phase);
     var kept = M.keepSlots(placed, slots);   // places stay put when a neighbour comes or goes
     slots = kept.slots;
@@ -206,4 +221,5 @@
   else window.addEventListener('resize', fit);
 
   xherdView.onData(draw);
+  setInterval(cycle, CYCLE_MS);
 })();
