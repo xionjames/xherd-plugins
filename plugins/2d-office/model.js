@@ -6,7 +6,7 @@
    containers: one {zoneKey, jobId, label} per live job whose agent is not
      archived (a job with no agent too), sorted by label then id.
    items: one character per non-archived saved agent, each
-     {key, zoneKey, index, label, stage, state, bubble, jobId, agentName, hue}
+     {key, zoneKey, index, label, stage, state, bubble, jobId, jobName, agentName, hue}
    key is "a:<agent name>"; index is its place in the zone (place() numbers them in key order; keepSlots() keeps them between snapshots).
    bubble is "alert", "spinner", "paused", "error" or null; stage and state are text for the tooltip and aria-label.
    zones: zoneKey -> item keys in place order (stable: sorted by key).
@@ -73,11 +73,13 @@
         item.state = job.needsYou ? 'needs you' : (job.status || 'unknown');
         item.bubble = bubbleOf(job);
         item.jobId = job.id;
+        item.jobName = job.name || job.id;
       } else {
         item.zoneKey = 'rest';
         item.stage = 'Resting area';
         item.state = 'resting';
         item.bubble = null;
+        item.jobName = 'none';
       }
       items.push(item);
     });

@@ -112,7 +112,8 @@
     n._item = it;
     var text = it.label + ': ' + it.stage + ', ' + it.state;
     n.setAttribute('aria-label', text);
-    n.title = it.label + ': ' + it.stage;
+    n.title = 'agent: ' + it.label + '\njob: ' + it.jobName +
+      '\nstage: ' + it.stage + '\njob state: ' + it.state;
     n.querySelector('.office-name').textContent = it.label;
     if (it.hue) {
       n.style.setProperty('--agent-hue', it.hue);
