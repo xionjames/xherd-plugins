@@ -31,6 +31,8 @@
 .office-bubble { position: absolute; right: -4px; top: -10px; width: 18px; height: 20px; }
 .office-bubble svg { width: 18px; height: 20px; }
 .office-bubble[data-kind="alert"], .office-bubble[data-kind="error"], .office-bubble[data-kind="paused"] { right: 8px; top: 0; }
+/* The spinner sits over the ghost's head: the body is 28 x 32 at left 4px, so its right edge is x 32. */
+.office-bubble[data-kind="spinner"] { left: 20px; right: auto; top: -12px; }
 /* A job container with no ghost on it: its state, under the bubble. */
 .office-job .office-state {
   position: absolute; left: 0; right: 0; top: 22px;
