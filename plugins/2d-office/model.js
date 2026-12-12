@@ -1,15 +1,16 @@
 /* 2D office: who stands where. Pure function, no DOM.
-   place(data) -> {zones, items, jobs}, from a protocol v1 snapshot
-   ({agents: jobs, savedAgents, flows}).
-   jobs: {jobId, label, hue} per live job whose agent is not archived, carried
-   or not, in the snapshot's order.
+   place(data, phase) -> {containers, zones, items}, from a protocol v1 snapshot
+   ({agents: jobs, savedAgents, flows}). phase is a counter the view increments;
+   an agent with several live jobs takes the one at index phase % n of its live
+   jobs, sorted by id, so it moves from job to job.
+   containers: one {zoneKey, jobId, label} per live job whose agent is not
+     archived (a job with no agent too), sorted by label then id.
    items: one character per non-archived saved agent, each
-     {key, zoneKey, index, label, stage, state, bubble, jobId, jobHue, agentName, hue}
-   A job no character carries is only in jobs.
-   key is "a:<agent name>"; index is its place in the zone (place() numbers them in key order; keepSlots() keeps them between snapshots);
-   bubble is "alert", "spinner" or null; state and stage are text for aria-label.
+     {key, zoneKey, index, label, stage, state, bubble, jobId, agentName, hue}
+   key is "a:<agent name>"; index is its place in the zone (place() numbers them in key order; keepSlots() keeps them between snapshots).
+   bubble is "alert", "spinner", "paused", "error" or null; stage and state are text for the tooltip and aria-label.
    zones: zoneKey -> item keys in place order (stable: sorted by key).
-   Zone keys match layout.js: the flow and the stage id joined by U+001F, "desk", "rest". */
+   Zone keys: a job's id for its container, "errors" for a job that is neither running nor needs you, "rest" for an idle agent. */
 (function () {
   'use strict';
 
@@ -24,60 +25,52 @@
     return 'hsl(' + (70 + (h % 250)) + ' 62% 48%)';
   }
 
-  function place(data) {
+  function zoneOf(job) {
+    return job.needsYou || job.status === 'running' ? job.id : 'errors';
+  }
+
+  function bubbleOf(job) {
+    if (job.needsYou) return 'alert';
+    if (job.status === 'running') return 'spinner';
+    return job.status === 'paused' ? 'paused' : 'error';
+  }
+
+  function place(data, phase) {
     var jobs = (data && data.agents) || [];
     var saved = (data && data.savedAgents) || [];
-    var flows = (data && data.flows) || [];
+    phase = phase || 0;
 
-    // Stages a job can stand at: first flow of each name only, as layout.js.
-    var stageKeys = {};
-    var seen = {};
-    flows.forEach(function (f) {
-      if (!f || seen[f.flow]) return;
-      seen[f.flow] = true;
-      (f.stages || []).forEach(function (st) { stageKeys[f.flow + '\u001f' + st.id] = true; });
-    });
-
-    function zoneOf(job) {
-      if (job.needsYou) return 'desk';
-      var k = job.flow + '\u001f' + job.stage;
-      return stageKeys[k] ? k : 'rest';
-    }
-
-    function stateOf(job) {
-      if (job.needsYou) return 'needs you';
-      return job.status || 'unknown';
-    }
-
-    function bubbleOf(job) {
-      if (job.needsYou) return 'alert';
-      return job.status === 'running' ? 'spinner' : null;
-    }
-
-    var items = [];
     var archived = {};
     saved.forEach(function (a) { if (a.archived) archived[a.name] = true; });
 
+    var containers = [];
+    jobs.forEach(function (j) {
+      if (!live(j) || (j.agent && archived[j.agent])) return;
+      containers.push({ zoneKey: j.id, jobId: j.id, label: j.name || j.id });
+    });
+    containers.sort(function (a, b) {
+      if (a.label !== b.label) return a.label < b.label ? -1 : 1;
+      return a.jobId < b.jobId ? -1 : a.jobId > b.jobId ? 1 : 0;
+    });
+
+    var items = [];
     saved.forEach(function (a) {
       if (a.archived) return;
-      var lead = null;
-      jobs.forEach(function (j) {
-        if (j.agent === a.name && live(j) && (!lead || (j.lastActivity || 0) > (lead.lastActivity || 0))) lead = j;
-      });
+      var mine = jobs.filter(function (j) { return j.agent === a.name && live(j); });
+      mine.sort(function (x, y) { return x.id < y.id ? -1 : x.id > y.id ? 1 : 0; });
       var item = {
         key: 'a:' + a.name,
         label: a.label || a.name,
         agentName: a.name,
         hue: agentHue(a.name)
       };
-      if (lead) {
-        item.zoneKey = zoneOf(lead);
-        // At rest, the label says where the character stands, not the job's stage.
-        item.stage = item.zoneKey === 'rest' ? 'Resting area' : (lead.stageName || lead.stage || '');
-        item.state = stateOf(lead);
-        item.bubble = bubbleOf(lead);
-        item.jobId = lead.id;
-        item.jobHue = lead.hue;
+      if (mine.length) {
+        var job = mine[phase % mine.length];
+        item.zoneKey = zoneOf(job);
+        item.stage = job.stageName || job.stage || '';
+        item.state = job.needsYou ? 'needs you' : (job.status || 'unknown');
+        item.bubble = bubbleOf(job);
+        item.jobId = job.id;
       } else {
         item.zoneKey = 'rest';
         item.stage = 'Resting area';
@@ -85,12 +78,6 @@
         item.bubble = null;
       }
       items.push(item);
-    });
-
-    var legend = [];
-    jobs.forEach(function (j) {
-      if (!live(j) || (j.agent && archived[j.agent])) return;
-      legend.push({ jobId: j.id, label: j.name || j.id, hue: j.hue });
     });
 
     items.sort(function (a, b) { return a.key < b.key ? -1 : a.key > b.key ? 1 : 0; });
@@ -102,7 +89,7 @@
       list.push(it.key);
     });
 
-    return { zones: zones, items: items, jobs: legend };
+    return { containers: containers, zones: zones, items: items };
   }
 
   // Keep each item's place in its zone from one snapshot to the next, so a
