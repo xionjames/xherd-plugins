@@ -1,0 +1,27 @@
+<!doctype html>
+<!--
+  Shape gallery for the 2D office plugin: open this file in a browser (no xherd
+  needed). It draws every shape of shapes.js at three sizes, in light and dark.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2D office: shapes</title>
+  <style>
+    body { margin: 0; font: 14px system-ui, sans-serif; }
+    .theme { padding: 16px; --ink: #1d2433; --paper: #f4e3cf; background: #fafafa; color: var(--ink); }
+    .theme[data-theme="dark"] { --ink: #e6e9f0; --paper: #6b5a48; background: #14171f; }
+    h2 { font-size: 15px; margin: 0 0 12px; }
+    .row { display: flex; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 16px; }
+    .cell { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .cell small { opacity: 0.7; }
+  </style>
+</head>
+<body>
+  <div class="theme" data-theme="light"><h2>Light</h2><div class="gallery"></div></div>
+  <div class="theme" data-theme="dark"><h2>Dark</h2><div class="gallery"></div></div>
+  <script src="shapes.js"></script>
+  <script src="preview.js"></script>
+</body>
+</html>

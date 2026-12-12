@@ -21,6 +21,13 @@
       "path": "plugins/odoo-helpdesk",
       "kind": "tracker",
       "description": "Odoo Helpdesk tickets (HD-42 keys and ticket URLs), Odoo 14 to 19"
+    },
+    {
+      "name": "2d-office",
+      "url": "https://github.com/xionjames/xherd-plugins",
+      "path": "plugins/2d-office",
+      "kind": "view",
+      "description": "A Herd view: a 2D office where each agent walks between desks as its job moves"
     }
   ]
 }

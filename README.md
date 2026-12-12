@@ -7,6 +7,7 @@ External plugins for [xherd](https://github.com/xionjames/xherd). One folder per
 | [`flutter`](plugins/flutter) | toolchain | Flutter SDK versions through `fvm`, from a `.flutter-version` file |
 | [`odoo-project`](plugins/odoo-project) | tracker | Odoo Project tasks (`ODOO-42` keys and task URLs), Odoo 14 to 19 |
 | [`odoo-helpdesk`](plugins/odoo-helpdesk) | tracker | Odoo Helpdesk tickets (`HD-42` keys and ticket URLs), Odoo 14 to 19 |
+| [`2d-office`](plugins/2d-office) | view | A Herd view: a 2D office where each agent walks between desks as its job moves |
 
 ## Install
 
@@ -14,6 +15,7 @@ External plugins for [xherd](https://github.com/xionjames/xherd). One folder per
 xherd plugin install https://github.com/xionjames/xherd-plugins --path plugins/flutter
 xherd plugin install https://github.com/xionjames/xherd-plugins --path plugins/odoo-project
 xherd plugin install https://github.com/xionjames/xherd-plugins --path plugins/odoo-helpdesk
+xherd plugin install https://github.com/xionjames/xherd-plugins --path plugins/2d-office
 ```
 
 Pin a release with a ref (`--ref flutter-v0.1.0`) instead of following `HEAD`. Restart xherd afterwards (`xherd daemon restart`).
@@ -42,4 +44,4 @@ Plugins run with the rights of the agents' user: read a plugin's commands in the
 - Bump the manifest `version` on every change.
 - Every plugin has an entry in `xherd-catalog.json`.
 - The two `odoo.sh` copies (`plugins/odoo-project`, `plugins/odoo-helpdesk`) stay identical.
-- `sh plugins/odoo-project/test.sh` passes.
+- `sh plugins/odoo-project/test.sh` and `sh plugins/2d-office/test.sh` pass.
