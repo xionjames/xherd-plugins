@@ -12,7 +12,7 @@ A flow plugin for non-code work: social media posts and visual identities, made 
 1. `brew install librsvg` (the agent exports PNGs with `rsvg-convert`; it asks when it is missing).
 2. `xherd plugin install https://github.com/xionjames/xherd-plugins --path plugins/social-studio`, then `xherd daemon restart`.
 3. Settings → Repo profiles → import `profile.json` (`POST /profiles/import`). It matches every project under `~/xherd/projects`; edit its `match` when your workspace is elsewhere.
-4. Start a job with **New project** (a local project with no remote) and the workflow `social-studio` → `identity` first, then `post`. Approving the delivery leaves the job at xherd's *Finish locally* card, which is where she accepts it as done. The flow expects a project with no `origin`.
+4. Start a job with **New project** (a local project with no remote) and the workflow `social-studio` → `identity` first, then `post`. Approving the delivery leaves the job at xherd's *Finish locally* card, which is where the user accepts it as done. The flow expects a project with no `origin`.
 
 ## What a project looks like
 

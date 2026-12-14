@@ -95,7 +95,7 @@ The headline and text that appear on the image (final wording), plus the call to
 - Instagram story (1080×1920)
 
 ## Visuals
-What goes in the image: her photos (paths of uploads), brand assets, shapes, mood.
+What goes in the image: their photos (paths of uploads), brand assets, shapes, mood.
 
 ## Brand
 "Unchanged" when brand/brand.md exists and applies. Otherwise (first post, or a
@@ -164,7 +164,7 @@ they are already installed), how a post looks.
 …
 
 ## Chosen direction
-"Not chosen yet. Tell me which one you prefer and what to change." Once she answers: the
+"Not chosen yet. Tell me which one you prefer and what to change." Once they answer: the
 letter and the adjustments, and the pictures above are redrawn to show them.
 
 ## Assumptions
