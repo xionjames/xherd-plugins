@@ -10,8 +10,12 @@ Read the rules in `{{path:rules}}` first and follow them. Arguments: `{{args}}`.
 3. If `.xherd/spec/directions.md` exists, the user has told you which direction
    they chose or what to change: go to step 7.
 4. Create `brand/explorations/<YYYY-MM-DD>-first/` (today's date, from
-   `date +%F`; write the first file there with your write tool). Design three
-   clearly different directions, A, B and C, each one SVG board of 1600×1000
+   `date +%F`; write the first file there with your write tool). When the
+   approved discovery keeps the existing logo, palette and fonts (nothing is
+   to be redesigned), design one board, `direction-a.svg`, showing that
+   identity as it is, say so at the top of `directions.md`, and offer to
+   design other styles with the same logo, colours and fonts if the user asks.
+   Otherwise design three clearly different directions, A, B and C, each one SVG board of 1600×1000
    (`direction-a.svg`) following "The SVG files" in the format document, with:
    the logo concept (a wordmark or a simple geometric mark you build from real
    shapes and text; no clip art, nothing copied from another brand), the
