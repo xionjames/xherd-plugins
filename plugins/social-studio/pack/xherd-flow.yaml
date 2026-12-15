@@ -1,0 +1,37 @@
+# social-studio: a flow pack for social media posts (no code, no remote).
+# Flows: post (brief, design, deliver) and identity (discover, directions,
+# identity kit, deliver). Each ends with one commit gate then a delivery
+# document gate; approving the delivery in a project with no `origin` leaves
+# the job at xherd's "Finish locally" card.
+name: social-studio
+version: 0.1.0
+protocol: 1
+specDir: private
+requiresCommitted: false
+private: [HANDOFF.md]
+memoryNote: off
+
+install:
+  claude-code:
+    prefix: "/social-studio:"
+    commands: { from: commands/*.md, to: "${CLAUDE_CONFIG_DIR:-~/.claude}/commands/social-studio/{name}.md", format: command }
+    args: "$ARGUMENTS"
+
+commands: { resume: "{prefix}resume", ask: "{prefix}ask {prompt}" }
+
+flows:
+  post:
+    description: "One social media post: a brief with what is missing asked first, then editable SVG designs and PNG exports at each platform's size, with captions."
+    start: "{prefix}brief {key} {prompt}"
+    stages:
+      - { id: brief, role: spec, label: Brief, class: critical, gate: { docs: [brief.md] }, next: [{ run: "{prefix}create" }] }
+      - { id: create, role: implement, label: Design, class: code, command: "{prefix}create", gate: { kind: commit }, next: [{ run: "{prefix}commit {commit}" }] }
+      - { id: deliver, role: ship, label: Deliver, class: critical, command: "{prefix}deliver", gate: { docs: [delivery.md] }, next: [{ run: "{prefix}deliver" }] }
+  identity:
+    description: "A visual identity from scratch or a refresh: discovery questions, three directions as pictures, then the logo set, palette, brand guide and reusable templates kept in the project."
+    start: "{prefix}discover {key} {prompt}"
+    stages:
+      - { id: discover, role: spec, label: Discovery, class: critical, gate: { docs: [discovery.md] }, next: [{ run: "{prefix}explore" }] }
+      - { id: explore, role: design, label: Directions, class: routine, command: "{prefix}explore", gate: { docs: [directions.md] }, next: [{ run: "{prefix}build" }] }
+      - { id: build, role: implement, label: Identity kit, class: code, command: "{prefix}build", gate: { kind: commit }, next: [{ run: "{prefix}commit {commit}" }] }
+      - { id: deliver, role: ship, label: Deliver, class: critical, command: "{prefix}deliver", gate: { docs: [delivery.md] }, next: [{ run: "{prefix}deliver" }] }

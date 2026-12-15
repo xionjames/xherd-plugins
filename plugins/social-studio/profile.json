@@ -1,0 +1,12 @@
+{
+  "profiles": [
+    {
+      "name": "Social Studio projects",
+      "match": ["~/xherd/projects"],
+      "runtime": "claude-code",
+      "permissionMode": "edits",
+      "autonomy": "ask",
+      "instructions": "The user is not a programmer: explain in plain words, and never mention git, branches, commits or worktrees unless asked. This is a social media project: everything lives in the layout of the social-studio format document (brand/, posts/, README.md at the top, nothing else). Read brand/brand.md before designing anything and follow it exactly."
+    }
+  ]
+}

@@ -5,6 +5,7 @@ External plugins for [xherd](https://github.com/xionjames/xherd). One folder per
 | Plugin | Kind | Does |
 |---|---|---|
 | [`flutter`](plugins/flutter) | toolchain | Flutter SDK versions through `fvm`, from a `.flutter-version` file |
+| [`social-studio`](plugins/social-studio) | flow | Social media posts and visual identities as editable SVG with PNG exports, from a brand kit kept in the project |
 | [`odoo-project`](plugins/odoo-project) | tracker | Odoo Project tasks (`ODOO-42` keys and task URLs), Odoo 14 to 19 |
 | [`odoo-helpdesk`](plugins/odoo-helpdesk) | tracker | Odoo Helpdesk tickets (`HD-42` keys and ticket URLs), Odoo 14 to 19 |
 | [`2d-office`](plugins/2d-office) | view | A Herd view: a 2D office where each agent walks between desks as its job moves |
