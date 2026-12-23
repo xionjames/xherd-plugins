@@ -226,9 +226,12 @@ The user edits the same files in Studio, so their changes must survive yours.
   `cp -R videos/<folder>/src .xherd/scratch/agent-src`
   (create `.xherd/scratch/` first by writing a file there). It is never
   committed.
-- Before your next change, compare:
+- Before your next change, and before replacing the snapshot, compare:
   `git diff --no-index .xherd/scratch/agent-src videos/<folder>/src`
   (it exits with 1 when they differ). Every difference is the user's work.
+- A new snapshot takes in those differences, so first add them to
+  `.xherd/scratch/user-edits.md` with your write tool: file, item and value.
+  Everything listed there is still the user's work.
 - Edit only the lines the request needs. Never rewrite a whole file of an
   existing video.
 - When a request would change something the user edited, say which and ask
@@ -252,9 +255,10 @@ Voicebox (voicebox.sh) makes voices on the user's computer; it answers at
    business video needs `commercial_use`). Voices are listed even when their
    model is not downloaded. Ask before downloading one; then
    `curl -s -H 'Content-Type: application/json' -d '{"model_name": "kokoro"}' http://127.0.0.1:17493/models/download`
-   and repeat the status call until it says `downloaded`. When it reports an
-   error (`curl -s http://127.0.0.1:17493/models/progress/<model_name>`) or has
-   not finished after 15 minutes, stop, tell the user and offer the other
+   and repeat the status call until it says `downloaded`. Check for failure
+   with `curl -s --max-time 10 http://127.0.0.1:17493/tasks/active`: when the
+   model's entry under `downloads` has an `error`, or the download has not
+   finished after 15 minutes, stop, tell the user and offer the other
    choices. No suitable voice: say so and offer the other choices.
 4. A cloned voice may be used only if it is the user's own or they confirm they
    have permission; write that in the brief.

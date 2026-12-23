@@ -67,12 +67,15 @@ them. Arguments: `{{args}}`.
 ## Changes
 
 1. First compare `src/` with the snapshot ("Keeping the user's edits"): what
-   differs is the user's work and stays. A request that would change it: say
-   which and ask.
+   differs, and what `.xherd/scratch/user-edits.md` lists, is the user's work
+   and stays. A request that would change it: say which and ask.
 2. Edit only the lines the request needs; never rewrite a whole file.
 3. Copy any new or replaced file as in step 5, and add newly asked captions as
-   in step 8. When words or the voice changed, check that Voicebox answers
-   ("Generated voice", step 1), generate only the clips of those scenes, update
-   `voice.json`, and adjust their lengths and captions.
+   in step 8. For a generated voice that is new or different, first follow
+   "Generated voice" steps 1 to 4 (language, licence, permission for a cloned
+   voice) and write the result under `## Voice-over` in the folder's
+   `brief.md`; when only words changed, step 1 is enough. Then generate only
+   the clips of the scenes that changed, update `voice.json`, and adjust their
+   lengths and captions.
 4. Keep `brief.md` in the video's folder true to what the video now says.
 5. Do steps 9 to 14, proposing the commit again.

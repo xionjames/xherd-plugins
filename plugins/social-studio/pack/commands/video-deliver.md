@@ -7,7 +7,13 @@ Read the rules in `{{path:rules}}` and then `{{path:video-rules}}` and follow
 them. Arguments: `{{args}}`.
 
 1. Mark the stage: `xherd stage enter deliver`.
-2. If `.xherd/spec/delivery.md` exists and no newer video was saved since you
+2. Run `git status --porcelain --untracked-files=all`. When the video's folder
+   has changes, or a file under its `src/` or `public/` is newer than the video
+   file (`find videos/<folder>/src videos/<folder>/public -newer videos/<folder>/export/<short-slug>.mp4`),
+   the video file may be older than the project: say so, and ask
+   with `xherd ask` whether to make the video again (`{{path:video-render}}`),
+   unless the user already said to keep this file.
+3. If `.xherd/spec/delivery.md` exists and no newer video was saved since you
    wrote it (`find videos/<folder>/export -name '*.mp4' -newer .xherd/spec/delivery.md`
    prints nothing), try `xherd gate open deliver`.
    - Refused with `already_approved`: the user approved it. Tell the user, in
@@ -15,11 +21,6 @@ them. Arguments: `{{args}}`.
      video is ready and that they finish the job from xherd (the *Finish
      locally* button). Do nothing else and stop.
    - Accepted: the gate is open again. Stop and wait.
-3. Run `git status --porcelain --untracked-files=all`. When the video's folder
-   has changes, or a file under its `src/` or `public/` is newer than the video
-   file (`find videos/<folder>/src videos/<folder>/public -newer videos/<folder>/export/<short-slug>.mp4`),
-   the video file may be older than the project: say so, and ask
-   with `xherd ask` whether to make the video again (`{{path:video-render}}`).
 4. Write `.xherd/spec/delivery.md` in the delivery format of the video rules.
    - Size, length and weight come from
      `ffprobe -v error -show_entries format=duration,size:stream=width,height -of json videos/<folder>/export/<short-slug>.mp4`,
