@@ -112,13 +112,19 @@ In the user's language, in plain words, short:
    `http://localhost:<this job's port>`.
 2. Change a text, position or size: click it on the picture, or on its row in the
    timeline, and edit it in the panel on the side.
-3. Sound volume and trim: select the sound; volume is in the side panel, drag
-   the ends of its row to trim.
-4. Transition length: select the transition. Transition type: the dropdown in
+3. Colour and font: select the text; both are in the side panel. Picture or
+   clip size: "Scale" in the side panel.
+4. Sound volume: select the sound or clip; volume is in the side panel.
+5. Trim: drag the ends of its row in the timeline. Trimming the start also
+   makes it begin later: then drag the whole row back to close the gap.
+6. Effects: select the picture or clip; their settings are under "Effects".
+7. Animations: open the arrow next to the item's name in the timeline and drag
+   the small diamonds to make it faster or slower.
+8. Transition length: select the transition. Transition type: the dropdown in
    the video's side panel settings.
-5. Scene order or a new item: ask in the chat.
-6. Saving: Studio writes each change into the project by itself. If xherd then
-   asks to read the files again before approving, that is expected.
+9. Scene order or a new item: ask in the chat.
+10. Saving: Studio writes each change into the project by itself. If xherd then
+    asks to read the files again before approving, that is expected.
 
 Write only what you saw work in this version; for the rest, say "ask in the chat".
 
@@ -168,6 +174,9 @@ can only save values that are written where they are used.
   and no arithmetic in anything the user may edit.
 - `interpolate()` is written inline in the style that uses it, with literal
   numbers.
+- Effects on a picture or clip (blur and the like) come from `@remotion/effects`,
+  inline on the `Img` or `Video`: `effects={[blur({radius: 8})]}`, with `blur`
+  from `@remotion/effects/blur`. A CSS `filter` is not used for them.
 - Texts and boxes: `Interactive.Div` (and its siblings) from `remotion`.
   Pictures: `Img`. Clips and sounds: `Video` and `Audio` from `@remotion/media`,
   trimmed with `trimBefore` and `trimAfter`. Files: `staticFile('music/…')`.
@@ -198,7 +207,9 @@ const present = (type: 'fade' | 'slide' | 'wipe') =>
   transitions.
 - `src/index.ts` calls `registerRoot(Root)`.
 - Colours and fonts come from the brief and `brand/brand.md`. A font file goes
-  in `public/fonts/` and is loaded in the project.
+  in `public/fonts/` and is loaded in `src/Root.tsx` with `loadFont` from
+  `@remotion/fonts`, so frames wait for it:
+  `loadFont({family: 'Brand', url: staticFile('fonts/brand.ttf')})`.
 
 ## Keeping the user's edits
 

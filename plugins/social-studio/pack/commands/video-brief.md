@@ -46,8 +46,9 @@ them.
      clear name and folder, and what it is used for; then the unused and
      unusable ones with the reason;
    - in `## Before you approve`, every download or install the video needs
-     (the project's packages, a voice model, the speech model for captions from
-     a recording) and the Remotion licence note;
+     (the project's packages, the browser Remotion downloads the first time to
+     draw frames, a voice model, the speech model for captions from a
+     recording) and the Remotion licence note;
    - every question that blocks building in `## Open questions`, and what you
      assumed in `## Assumptions`.
 8. Open the gate: `xherd gate open brief`. Then stop and wait.
