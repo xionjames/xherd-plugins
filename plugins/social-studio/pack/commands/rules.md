@@ -9,6 +9,9 @@ Every step ends at a gate where the user approves or asks for changes. The
 user is not a programmer: say things in plain words and never mention git,
 branches or commits to them unless they ask.
 
+It also makes videos (the `video` flow), kept in `videos/`. For video work,
+read `{{path:video-rules}}` after these rules.
+
 ## Running under xherd
 
 When the environment variable `XHERD_ENV` is `1`, you run under xherd:
