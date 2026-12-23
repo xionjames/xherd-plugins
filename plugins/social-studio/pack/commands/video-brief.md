@@ -16,7 +16,8 @@ them.
    For a folder path they gave, list it and use it where it is: copy nothing
    yet. Check each picture, clip and sound (`ffprobe` for size and length) and
    note the ones you cannot use and why.
-3. Check the tools: `node --version` and `ffmpeg -version`. For a missing one,
+3. Check the tools: `node --version` and `ffmpeg -version`, and for captions
+   from a recording `git --version` and `make --version`. For a missing one,
    write the exact install step in `## Before you approve`.
 4. When they want to change a video that is already in `videos/`, start from
    its `brief.md`, `voice.json` and project: the brief keeps the same folder

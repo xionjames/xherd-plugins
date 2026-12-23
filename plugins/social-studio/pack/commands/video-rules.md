@@ -243,13 +243,18 @@ Voicebox (voicebox.sh) makes voices on the user's computer; it answers at
 3. Models: `curl -s http://127.0.0.1:17493/models/status` (`model_name`,
    `engine`, `licence`, `commercial_use`, `downloaded`, `size_mb`). Offer only
    voices in the video's language whose model is allowed for its use (a
-   business video needs `commercial_use`). Ask before using a model that is not
-   downloaded. No suitable voice: say so and offer the other choices.
+   business video needs `commercial_use`). Voices are listed even when their
+   model is not downloaded. Ask before downloading one; then
+   `curl -s -H 'Content-Type: application/json' -d '{"model_name": "kokoro"}' http://127.0.0.1:17493/models/download`
+   and repeat the status call until it says `downloaded`. No suitable voice:
+   say so and offer the other choices.
 4. A cloned voice may be used only if it is the user's own or they confirm they
    have permission; write that in the brief.
-5. One clip per scene that speaks, `public/voice/scene-01.wav`. Write the
+5. One clip per scene that speaks, `public/voice/scene-01.wav`. Make the
+   folder first with `mkdir -p videos/<folder>/public/voice`. Write the
    request to `.xherd/scratch/speech.json` with your write tool
-   (`{"model": "…", "voice": "<id>", "input": "…"}`), then
+   (`{"model": "<model_name>", "voice": "<id>", "input": "…"}`, with the
+   `model_name` whose `engine` is the voice's), then
    `curl -s --fail -o videos/<folder>/public/voice/scene-01.wav -H 'Content-Type: application/json' -d @.xherd/scratch/speech.json http://127.0.0.1:17493/v1/audio/speech`
 6. Check each clip with `ffprobe` and make its scene long enough for it.
 7. `voice.json` records what each clip was made from; generate again only the
@@ -265,11 +270,23 @@ A caption is one short line, its own `Sequence` with a `name`, holding one
 `Interactive.Div`, placed above the bottom 250 px on 9:16.
 
 - Generated voice: the words are the script; time them from each clip's length.
-- Their recording or footage: transcribe with `@remotion/install-whisper-cpp`
-  (`4.0.551`), after telling them it downloads a program and a speech model.
-  Use a script in `.xherd/scratch/` with `installWhisperCpp`,
-  `downloadWhisperModel`, `transcribe` (with `tokenLevelTimestamps: true` and
-  the video's `language`) and `toCaptions`; the audio must first be a 16 kHz
-  WAV (`ffmpeg -i <file> -ar 16000 -ac 1 <out>.wav`). Install whisper.cpp
-  outside the project's files. Voicebox's transcription gives no timings.
+- Their recording or footage: transcribe with whisper.cpp on this computer.
+  Tell them first that it downloads a program and a speech model, about 600 MB,
+  into the job's scratch folder, and that building it needs `git` and `make`
+  (on a Mac, `xcode-select --install`). Voicebox's transcription gives no
+  timings.
+  1. `npm install --prefix .xherd/scratch --save-exact @remotion/install-whisper-cpp@4.0.551`
+  2. The audio must be a 16 kHz WAV:
+     `ffmpeg -y -i <file> -ar 16000 -ac 1 .xherd/scratch/recording.wav`
+  3. Write `.xherd/scratch/transcribe.mjs` and run it from the project's root
+     with `node .xherd/scratch/transcribe.mjs`. It calls
+     `installWhisperCpp({to, version: '1.5.5'})` (later versions also need
+     `cmake`), `downloadWhisperModel({model: 'small', folder: to})`, then
+     `transcribe` (`inputPath`, `whisperPath: to`, `whisperCppVersion: '1.5.5'`,
+     `model: 'small'`, the video's `language`, `tokenLevelTimestamps: true`)
+     and `toCaptions({whisperCppOutput})`, and prints the captions. `to` is the
+     full path of `.xherd/scratch/whisper.cpp` (`path.resolve`).
+  4. Each caption is a word or a piece of one: a piece that starts with a space
+     starts a new word. Join them into short lines, and leave out empty ones and
+     sound labels such as `[Música]`.
 - Show the user the transcribed words: they may need correcting.
