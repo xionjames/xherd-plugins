@@ -9,6 +9,13 @@
       "description": "Flutter SDK versions through fvm, from a .flutter-version file"
     },
     {
+      "name": "social-studio",
+      "url": "https://github.com/xionjames/xherd-plugins",
+      "path": "plugins/social-studio",
+      "kind": "flow",
+      "description": "Social media posts and visual identities as editable SVG, and short videos built with Remotion, from a brand kit kept in the project"
+    },
+    {
       "name": "odoo-project",
       "url": "https://github.com/xionjames/xherd-plugins",
       "path": "plugins/odoo-project",
