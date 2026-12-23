@@ -32,6 +32,9 @@ posts/
         export/                    the PNGs to upload, same names: ig-feed-4x5.png
         refs/                      photos and files given for this post
         caption.md                 captions, hashtags, alt text
+videos/
+    2026-12-09-spring-sale/        one folder per video, also its editable project
+                                   (layout in the video rules)
 ```
 
 Names are lowercase, with `-` between words and no spaces or accents
