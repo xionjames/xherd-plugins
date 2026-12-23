@@ -1,12 +1,18 @@
 {
   "name": "social-studio",
   "kind": "flow",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "label": "Social Studio",
   "description": "Social media posts and visual identities as editable SVG (plus PNG exports at each platform's size), and short videos built with Remotion that you can adjust by hand or by asking, with a brand kit kept in the project.",
   "data": {
     "flow": {
-      "pack": "pack"
+      "pack": "pack",
+      "agents": "agents.json",
+      "assignments": {
+        "post": { "brief": { "agent": "designer" } },
+        "identity": { "discover": { "agent": "designer" } },
+        "video": { "brief": { "agent": "video-editor" } }
+      }
     }
   }
 }
