@@ -1,10 +1,12 @@
-# social-studio: a flow pack for social media posts (no code, no remote).
-# Flows: post (brief, design, deliver) and identity (discover, directions,
-# identity kit, deliver). Each ends with one commit gate then a delivery
-# document gate; approving the delivery in a project with no `origin` leaves
-# the job at xherd's "Finish locally" card.
+# social-studio: a flow pack for social media posts and videos (no remote).
+# Flows: post (brief, design, deliver), identity (discover, directions,
+# identity kit, deliver) and video (brief, build, render, deliver). Post and
+# identity end with one commit gate then a delivery document gate; video has
+# two commit gates (editable project, final file) before it. Approving the
+# delivery in a project with no `origin` leaves the job at xherd's "Finish
+# locally" card.
 name: social-studio
-version: 0.1.0
+version: 0.2.0
 protocol: 1
 specDir: private
 requiresCommitted: false
@@ -35,3 +37,11 @@ flows:
       - { id: explore, role: design, label: Directions, class: routine, command: "{prefix}explore", gate: { docs: [directions.md] }, next: [{ run: "{prefix}build" }] }
       - { id: build, role: implement, label: Identity kit, class: code, command: "{prefix}build", gate: { kind: commit }, next: [{ run: "{prefix}commit {commit}" }] }
       - { id: deliver, role: ship, label: Deliver, class: critical, command: "{prefix}deliver", gate: { docs: [delivery.md] }, next: [{ run: "{prefix}deliver" }] }
+  video:
+    description: "A video from your files and a description: a scene-by-scene plan you approve, an editable version you can change by hand or by asking, then the final file and its caption."
+    start: "{prefix}video-brief {key} {prompt}"
+    stages:
+      - { id: brief, role: spec, label: Brief, class: human-only, gate: { docs: [brief.md] }, next: [{ run: "{prefix}video-build" }] }
+      - { id: build, role: implement, label: Build and review, class: human-only, command: "{prefix}video-build", gate: { kind: commit }, next: [{ run: "{prefix}video-commit {commit}" }] }
+      - { id: render, role: implement, label: Final video, class: human-only, command: "{prefix}video-render", gate: { kind: commit }, next: [{ run: "{prefix}video-commit {commit}" }] }
+      - { id: deliver, role: ship, label: Deliver, class: human-only, command: "{prefix}video-deliver", gate: { docs: [delivery.md] }, next: [{ run: "{prefix}video-deliver" }] }
