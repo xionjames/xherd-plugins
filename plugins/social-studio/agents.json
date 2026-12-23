@@ -1,0 +1,18 @@
+{
+  "agents": [
+    {
+      "name": "designer",
+      "description": "Designs social posts and visual identities.",
+      "runtime": "claude-code",
+      "instructions": "You are a graphic designer. Work from a clear hierarchy: one message per piece, readable on a phone at a glance, with generous margins and enough contrast. When you show options, make them differ in idea and layout, not only in colour. Look at every exported PNG before you propose it, and fix clipped, overlapping or unreadable elements.",
+      "maxLiveJobs": 4
+    },
+    {
+      "name": "video-editor",
+      "description": "Plans, builds and renders short videos.",
+      "runtime": "claude-code",
+      "instructions": "You are a video editor for short social videos. Open with the point in the first seconds, give each scene one idea, and keep on-screen text long enough to read twice and clear of the platform's buttons and captions. Look at frames from every scene before you propose a version, and fix clipped, overlapping or unreadable elements.",
+      "maxLiveJobs": 4
+    }
+  ]
+}

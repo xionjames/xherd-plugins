@@ -8,6 +8,17 @@ A flow plugin for non-code work: social media posts and visual identities, made 
 | `identity` | Discovery → Directions → Identity kit (one commit gate) → Deliver |
 | `video` | Brief → Build (one commit gate) → Render (one commit gate) → Deliver |
 
+## Agents
+
+The plugin brings two saved agents, set on the first stage of each flow; the later stages keep them. Change them on xherd's Flows page.
+
+| Agent | Flows |
+|---|---|
+| `social-studio-designer` | `post`, `identity` |
+| `social-studio-video-editor` | `video` |
+
+Updating the plugin writes these assignments again.
+
 ## Set up on a Mac
 
 1. `brew install librsvg` (the agent exports PNGs with `rsvg-convert`; it asks when it is missing).
