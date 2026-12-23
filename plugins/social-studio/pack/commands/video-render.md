@@ -11,7 +11,8 @@ them. Arguments: `{{args}}`.
    folder. The project is rendered as it stands, the user's edits included: do
    not restore or tidy anything they changed.
 3. When the user asked for changes, make them first by steps 1 to 4 of
-   "Changes" in `{{path:video-build}}`, then continue here.
+   "Changes" in `{{path:video-build}}`, take the snapshot of `src/` ("Keeping
+   the user's edits"), then continue here.
 4. `ffmpeg -version` and `ffprobe -version` must work. When they do not, tell
    the user in plain words how to install ffmpeg and stop.
 5. Render the video and a cover. Run each command on its own. Choose for the
@@ -34,7 +35,7 @@ them. Arguments: `{{args}}`.
      `ffmpeg -y -ss <seconds> -i videos/<folder>/export/<short-slug>.mp4 -frames:v 1 .xherd/scratch/frame-01.png`
      and look at each with your image-reading tool, and at the cover.
 
-   Fix what is yours and render again. When the cause is the user's own edit, or
+   Fix what is yours, take the snapshot again and render again. When the cause is the user's own edit, or
    the length now differs from the brief because of one, tell them and ask
    before changing it.
 7. Write `videos/<folder>/caption.md` by the video rules, from the brief and the
@@ -44,7 +45,8 @@ them. Arguments: `{{args}}`.
 9. When the length or size differs from the video's line in `README.md`, correct
    that line.
 10. List what changed with `git status --porcelain --untracked-files=all`.
-    Choose the next unused commit id, add the entry (heading and `files`) to
+    Choose the next unused commit id (while your earlier proposal of this video
+    is still `proposed`, reuse its id), add or update the entry (heading and `files`) in
     `.xherd/spec/commits.md`, and propose the video file, the cover,
     `caption.md`, and whatever else changed in the video's folder since the last
     commit (edits made in the editor, files added from it), plus `README.md` and

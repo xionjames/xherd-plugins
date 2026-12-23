@@ -22,7 +22,8 @@ them. Arguments: `{{args}}`.
    change, move or delete an original. A file that is missing or will not open:
    say which with `xherd ask` and stop.
 6. When the brief has a generated voice, follow "Generated voice" in the video
-   rules from step 5: one clip per scene, then `voice.json`.
+   rules: step 1 (Voicebox must answer), then from step 5: one clip per scene,
+   then `voice.json`.
 7. Write the project by "Remotion code" in the video rules: `package.json`,
    `tsconfig.json`, `.gitignore`, `src/`. Scene lengths, words, sounds and style
    come from the brief; a scene that speaks lasts at least as long as its clip.
@@ -50,7 +51,8 @@ them. Arguments: `{{args}}`.
     `printenv XHERD_PORT_BASE`), and add the video's line to the project's
     `README.md`.
 13. List what changed with `git status --porcelain --untracked-files=all`.
-    Choose the next unused commit id, add the entry (heading and `files`) to
+    Choose the next unused commit id (while your earlier proposal of this video
+    is still `proposed`, reuse its id), add or update the entry (heading and `files`) in
     `.xherd/spec/commits.md`, and propose every file of the video's folder
     except `export/` and `caption.md`, plus `README.md` and the `brand/` files
     you wrote. Never `node_modules` or `.xherd/`.
@@ -58,7 +60,9 @@ them. Arguments: `{{args}}`.
     Do not commit yourself.
 14. Tell the user in a few plain words: run "Video editor" in xherd to watch and
     edit, or ask for changes here; approving keeps this version and the final
-    video is made next. Then stop and wait.
+    video is made next. Say that they should stop the editor when done and not
+    run it on public or shared Wi-Fi, because other devices on the network may
+    be able to reach it. Then stop and wait.
 
 ## Changes
 
@@ -66,7 +70,9 @@ them. Arguments: `{{args}}`.
    differs is the user's work and stays. A request that would change it: say
    which and ask.
 2. Edit only the lines the request needs; never rewrite a whole file.
-3. When words or the voice changed, generate only the clips of those scenes,
-   update `voice.json`, and adjust their lengths and captions.
+3. Copy any new or replaced file as in step 5, and add newly asked captions as
+   in step 8. When words or the voice changed, check that Voicebox answers
+   ("Generated voice", step 1), generate only the clips of those scenes, update
+   `voice.json`, and adjust their lengths and captions.
 4. Keep `brief.md` in the video's folder true to what the video now says.
 5. Do steps 9 to 14, proposing the commit again.

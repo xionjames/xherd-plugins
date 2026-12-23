@@ -16,6 +16,8 @@ Differences from a post job:
   and for the snapshot of "Keeping the user's edits". Never change, move or
   delete an original.
 - Never download music, sounds, pictures or footage. They come from the user.
+- In a shell command, put every path the user gave in single quotes (write a
+  `'` inside it as `'\''`).
 - Before anything is downloaded or installed, say what, why and how big if you
   know. A missing program (Node, ffmpeg, Voicebox) is installed by the user:
   give them the exact step.
@@ -125,8 +127,12 @@ In the user's language, in plain words, short:
 9. Scene order or a new item: ask in the chat.
 10. Saving: Studio writes each change into the project by itself. If xherd then
     asks to read the files again before approving, that is expected.
+11. When done: stop the "Video editor" action. While it runs, other devices on
+    the same network may be able to open it and change the video, so do not run
+    it on public or shared Wi-Fi.
 
-Write only what you saw work in this version; for the rest, say "ask in the chat".
+Include the steps above that apply to items this video has. For any other edit,
+say "ask in the chat".
 
 ## delivery.md (`.xherd/spec/delivery.md`)
 
@@ -246,15 +252,18 @@ Voicebox (voicebox.sh) makes voices on the user's computer; it answers at
    business video needs `commercial_use`). Voices are listed even when their
    model is not downloaded. Ask before downloading one; then
    `curl -s -H 'Content-Type: application/json' -d '{"model_name": "kokoro"}' http://127.0.0.1:17493/models/download`
-   and repeat the status call until it says `downloaded`. No suitable voice:
-   say so and offer the other choices.
+   and repeat the status call until it says `downloaded`. When it reports an
+   error (`curl -s http://127.0.0.1:17493/models/progress/<model_name>`) or has
+   not finished after 15 minutes, stop, tell the user and offer the other
+   choices. No suitable voice: say so and offer the other choices.
 4. A cloned voice may be used only if it is the user's own or they confirm they
    have permission; write that in the brief.
 5. One clip per scene that speaks, `public/voice/scene-01.wav`. Make the
    folder first with `mkdir -p videos/<folder>/public/voice`. Write the
    request to `.xherd/scratch/speech.json` with your write tool
-   (`{"model": "<model_name>", "voice": "<id>", "input": "…"}`, with the
-   `model_name` whose `engine` is the voice's), then
+   (`{"model": "<model_name>", "voice": "<id>", "input": "…"}`, with a
+   `model_name` whose `engine` is the voice's and that says `downloaded`; when
+   none does, ask before downloading one as in step 3), then
    `curl -s --fail -o videos/<folder>/public/voice/scene-01.wav -H 'Content-Type: application/json' -d @.xherd/scratch/speech.json http://127.0.0.1:17493/v1/audio/speech`
 6. Check each clip with `ffprobe` and make its scene long enough for it.
 7. `voice.json` records what each clip was made from; generate again only the

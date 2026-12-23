@@ -11,14 +11,15 @@ Read the rules in `{{path:rules}}` and then `{{path:video-rules}}` and follow
 them.
 
 1. Mark the stage: `xherd stage enter brief`.
-2. Look at what is already there before asking: the user's words, their
+2. Check the tools: `node --version`, `ffmpeg -version` and `ffprobe -version`,
+   and for captions from a recording `git --version` and `make --version`. For a
+   missing one, write the exact install step in `## Before you approve`.
+3. Look at what is already there before asking: the user's words, their
    attachments (`.xherd/uploads/`), `brand/brand.md`, `brand/` and `videos/`.
    For a folder path they gave, list it and use it where it is: copy nothing
    yet. Check each picture, clip and sound (`ffprobe` for size and length) and
-   note the ones you cannot use and why.
-3. Check the tools: `node --version` and `ffmpeg -version`, and for captions
-   from a recording `git --version` and `make --version`. For a missing one,
-   write the exact install step in `## Before you approve`.
+   note the ones you cannot use and why. Without `ffprobe`, say they are not
+   checked yet.
 4. When they want to change a video that is already in `videos/`, start from
    its `brief.md`, `voice.json` and project: the brief keeps the same folder
    name and describes the video as it will be, with what changes said under
