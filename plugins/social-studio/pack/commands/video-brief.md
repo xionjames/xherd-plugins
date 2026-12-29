@@ -25,7 +25,11 @@ them.
    name and describes the video as it will be, with what changes said under
    `## Goal`. Keep what they did not ask to change, including edits they made
    in the editor.
-5. Work out what you still need. Ask only what you cannot infer:
+5. Read `{{path:video-ideas}}`. When they attached a video or template to take
+   ideas from, follow "A reference from somewhere else". When they ask for ideas
+   or have not said how the video should go, follow "Offering ideas" and
+   "Examples"; when they pasted a link, follow "Examples".
+6. Work out what you still need. Ask only what you cannot infer:
    - files: footage, photos, logo, music, voice recording, fonts (ask them to
      attach them in the chat, or to give a folder path when they are too large);
    - what the video is about, its goal and audience;
@@ -36,12 +40,12 @@ them.
    - captions: yes or no;
    - when there is no brand kit, what a kit needs (name, colours, fonts, logo,
      tone of voice). Never guess a brand colour, font or logo.
-6. When they want a generated voice, follow "Generated voice" in the video
+7. When they want a generated voice, follow "Generated voice" in the video
    rules up to step 4: offer the suitable voices by name as an open question,
    and generate nothing yet. For a cloned voice, ask them to confirm it is
    their own or that they have permission to use it, and do not plan it until
    they do.
-7. Write `.xherd/spec/brief.md` in the video brief format:
+8. Write `.xherd/spec/brief.md` in the video brief format:
    - a scene-by-scene script whose words are final: what the voice says and
      what appears on screen;
    - in `## Files`, one row per file: the name or full path as given, the new
@@ -53,6 +57,6 @@ them.
      recording) and the Remotion licence note;
    - every question that blocks building in `## Open questions`, and what you
      assumed in `## Assumptions`.
-8. Open the gate: `xherd gate open brief`. Then stop and wait.
-9. When the user answers or asks for changes, update the brief (take answered
+9. Open the gate: `xherd gate open brief`. Then stop and wait.
+10. When the user answers or asks for changes, update the brief (take answered
    questions out of `## Open questions`) and open the gate again.

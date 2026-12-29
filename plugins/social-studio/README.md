@@ -35,7 +35,9 @@ Install once, only if you make videos (the agent asks you when one is missing):
 
 Each video downloads its own packages, and may need a browser to draw frames, a voice model or a speech model (for captions from a recording). The agent tells you before downloading.
 
-Hand over footage, pictures, logo and music, and describe the video. You approve the plan, then run the action **Video editor** to watch and edit it in Remotion Studio, or ask for changes in the chat. Approving that version makes the final MP4.
+Hand over footage, pictures, logo and music, and describe the video. Not sure how it should go? Ask for ideas: you get three storyboards, chosen from the plugin's own templates (product, sale, before and after, tips, testimonial, event, behind the scenes). The agent also asks whether you have a video you like and searches for a few public examples to look at. Paste a link, or better, attach a screenshot or screen recording (the agent often cannot watch a linked video); the plan borrows its pace and structure, not its design.
+
+You approve the plan, then run the action **Video editor** to watch and edit it in Remotion Studio, or ask for changes in the chat. Approving that version makes the final MP4.
 
 **Licence:** Remotion is free for one person and for companies of up to 3 people; larger organisations may have to pay for a licence ([remotion.pro](https://remotion.pro)).
 
