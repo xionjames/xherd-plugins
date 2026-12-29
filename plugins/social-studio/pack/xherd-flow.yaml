@@ -6,7 +6,7 @@
 # delivery in a project with no `origin` leaves the job at xherd's "Finish
 # locally" card.
 name: social-studio
-version: 0.2.0
+version: 0.3.0
 protocol: 1
 specDir: private
 requiresCommitted: false
